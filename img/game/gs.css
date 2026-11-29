@@ -1,0 +1,234 @@
+/* GS: game shell. Layout shared by both decks + two themes (gs-off workshop, gs-lab lab).
+   Sprites: Kenney UI Pack, UI Pack Sci-Fi, Toon Characters (CC0), in img/game/. */
+@font-face{font-family:'Kenney Future';src:url(img/game/font/kenney-future.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Kenney Future Narrow';src:url(img/game/font/kenney-future-narrow.ttf) format('truetype');font-display:swap}
+
+body.gs{--gs-pw:clamp(380px,31vw,500px);--gs-hud:92px;--gs-nav:60px}
+
+/* ================= LAYOUT: a level is a game screen ================= */
+/* Two columns: the scene on the left, the character + journal on the right.
+   Row 1 holds the title plate (over the scene column) and the HUD plate (over the right column);
+   nothing floats over the 3D, so the scenes' own tabs, trees, PIPs and tool boxes stay visible. */
+body.gs section.gs-play.current{display:grid!important}
+body.gs section.gs-play{padding:0!important;gap:0!important;overflow:hidden;position:relative;
+  grid-template-columns:minmax(0,1fr) var(--gs-pw);
+  grid-template-rows:auto auto minmax(0,1fr) var(--gs-nav);
+  transition:grid-template-columns .35s cubic-bezier(.2,.8,.2,1);
+}
+body.gs section.gs-play.gs-shut{--gs-pw:0px}
+body.gs .gs-play > .ux-hd{
+  grid-area:1/1/2/3;z-index:5;
+  display:flex!important;justify-content:space-between;align-items:stretch;gap:12px;
+  margin:0!important;padding:10px 12px 10px!important;background:none!important;border:0!important;
+  box-shadow:none!important;clip-path:none!important;
+}
+body.gs .gs-play > .ux-hd .gm-slot{flex:none!important;width:calc(var(--gs-pw) - 12px)!important;box-sizing:border-box;margin:0!important}
+body.gs .gs-shut > .ux-hd .gm-slot{width:auto!important}
+body.gs .gs-play .gm-hud{flex-wrap:nowrap!important;gap:10px!important;min-width:0}
+body.gs .gs-play .gm-hb{flex:1 1 auto!important;min-width:0}
+body.gs .gs-play .gm-hb em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.gs .gs-play .gm-ct{flex:none}
+body.gs .gs-play .gm-lbb{flex:none!important;white-space:nowrap}
+/* the HUD sits in the right column: below 1700px the Classifica key keeps only its trophy
+   (the word stays for screen readers) so the XP line is not cut */
+@media (max-width:1700px){
+  body.gs .gm-lbb{min-width:46px;justify-content:center}
+  body.gs .gm-lbb span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* the level container dissolves: its two columns become cells of the screen grid */
+body.gs .gs-play > .gs-box{display:contents!important}
+body.gs .gs-scene{
+  grid-area:2/1/4/2;position:relative!important;inset:auto!important;margin:0!important;min-height:0;min-width:0;
+  display:flex;flex-direction:column;padding-bottom:10px!important;box-sizing:border-box;overflow:hidden;
+}
+body.gs .gs-scene > *{flex:none}
+body.gs .gs-scene > .gs-view,body.gs .gs-scene.gs-view{
+  flex:1 1 auto!important;min-height:0!important;height:auto!important;width:100%!important;
+  aspect-ratio:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;
+}
+body.gs .gs-scene.gs-view{width:auto!important}
+/* right column: who is talking, then the journal */
+/* in the column: portrait + line on top, the command full width under them */
+body.gs .gs-play > .qd{grid-template-areas:"who say" "do do"!important;grid-template-columns:96px minmax(0,1fr)!important}
+body.gs .gs-play > .qd .qd-who{min-width:0}
+body.gs .gs-play > .qd .qd-who b{white-space:normal}
+body.gs .gs-play > .qd .qd-do{margin-top:4px;grid-column:1/-1!important;grid-row:2!important}
+body.gs .gs-play > .qd{grid-area:2/2/3/3;z-index:4;align-self:start;width:auto!important;margin:0 12px 10px 0!important}
+body.gs .gs-panel{
+  grid-area:3/2/4/3;position:relative!important;inset:auto!important;z-index:3;min-height:0;
+  width:auto!important;max-height:none!important;overflow:auto;margin:0 12px 12px 0!important;
+}
+body.gs .gs-play > :not(.ux-hd):not(.qd):not(.gs-box){grid-area:3/1/4/2;align-self:end;z-index:4;margin:0 14px 18px!important}
+/* journal closed: the scene takes the whole width, the character floats top right of it */
+body.gs .gs-shut .gs-panel{display:none!important}
+body.gs .gs-shut > .qd{grid-area:2/1/3/2;justify-self:end;width:min(36vw,520px)!important;margin:10px 12px 0 0!important}
+body.gs .gs-tab{
+  position:absolute;z-index:6;right:calc(var(--gs-pw) - 4px);top:50%;
+  min-width:44px;min-height:112px;padding:10px 6px;border:0;cursor:pointer;
+  writing-mode:vertical-rl;transform:rotate(180deg);
+}
+body.gs .gs-shut .gs-tab{right:0}
+@media (prefers-reduced-motion:reduce){body.gs section.gs-play{transition:none}}
+
+/* dialogue box: portrait + who + line + objective */
+body.gs .qd{
+  display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"who say" "who do";
+  overflow:visible!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;
+  padding:12px 16px 12px 12px!important;
+}
+body.gs .qd-who{grid-area:who;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:0 10px 0 0!important}
+body.gs .qd-av{
+  width:76px!important;height:72px!important;border-radius:0!important;background:none!important;
+  font-size:0!important;color:transparent!important;
+  background:url(img/game/chars/marco-head.png) center/contain no-repeat!important;
+}
+body.gs .qd-rita .qd-av{background-image:url(img/game/chars/rita-head.png)!important}
+body.gs .qd-giulia .qd-av{background-image:url(img/game/chars/giulia-head.png)!important}
+body.gs .qd-ai .qd-av{background-image:url(img/game/chars/ai-head.png)!important}
+body.gs .qd-av .ic{display:none}
+body.gs .qd-ok .qd-av{animation:gsHop .5s cubic-bezier(.3,1.6,.5,1)}
+body.gs .qd-who b{text-align:center;white-space:nowrap}
+body.gs .qd-who small{display:none!important}
+body.gs .qd-say{grid-area:say;border:0!important;padding:0 0 8px!important;align-self:end}
+body.gs .qd-do{grid-area:do;grid-column:auto!important;order:0!important;border-radius:6px}
+@keyframes gsHop{40%{transform:translateY(-10px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){body.gs .qd-ok .qd-av{animation:none}}
+
+/* ================= THEME: the workshop (module 3) ================= */
+body.gs-off{--gs-ink:#23262B;--gs-metal:#E4E6EC;--gs-yel:#F5B800}
+body.gs-off .gs-play{background:#1A1B1F!important}
+/* plates: light metal with screws */
+body.gs-off .ux-hd > div:first-child,
+body.gs-off .gm-slot,
+body.gs-off .qd,
+body.gs-off .gs-panel{
+  border:18px solid transparent!important;
+  border-image:url(img/game/off/panel.png) 36 fill / 18px stretch!important;
+  background:none!important;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));
+}
+body.gs-off .ux-hd > div:first-child{padding:0 6px!important;max-width:min(58vw,880px);margin:0!important;flex:0 1 auto!important;width:auto!important}
+body.gs-off .gs-play .ux-hd .fz-h2,body.gs-off .gs-page .ux-hd .fz-h2{
+  font-family:'Barlow Semi Condensed','Barlow',sans-serif!important;font-weight:600!important;
+  color:var(--gs-ink)!important;font-size:clamp(1.05rem,1.55vw,1.5rem)!important;line-height:1.15!important;letter-spacing:0!important;
+}
+body.gs-off .gs-play .ux-kick,body.gs-off .gs-page .ux-kick{
+  font:400 .72rem/1 'Kenney Future Narrow',monospace!important;color:#8A6500!important;margin:0 0 6px!important;
+  text-transform:uppercase;letter-spacing:.04em!important;
+}
+body.gs-off .ux-kick::before{display:none!important}
+body.gs .ux-kick .fq{font:600 max(.66rem,calc(var(--u,10px)*.72))/1 var(--ff-body,system-ui)!important;letter-spacing:.02em!important;text-transform:none!important}
+/* HUD */
+body.gs-off .gm-slot{padding:0 4px!important}
+body.gs-off .gm-hud{color:var(--gs-ink)!important}
+body.gs-off .gm-hb b{color:var(--gs-ink)!important;font-family:'Kenney Future',sans-serif!important;font-weight:400!important;font-size:.78rem}
+body.gs-off .gm-hb em{color:#5A5F68!important}
+body.gs-off .gm-bar{height:12px!important;border-radius:6px!important;background:#9EA3AD!important;box-shadow:inset 0 2px 2px rgba(0,0,0,.25)}
+body.gs-off .gm-bar::after{background:url(img/game/off/bar-fill.png) center/100% 100% no-repeat!important;border-radius:6px}
+body.gs-off .gm-ct{color:var(--gs-ink)!important;font-family:'Kenney Future',sans-serif!important}
+body.gs-off .gm-ct .ic{width:22px;height:22px;color:#E0A300!important}
+body.gs-off .gm-lbb{
+  border:10px solid transparent!important;border-image:url(img/game/off/key-yellow.png) 30 fill / 10px stretch!important;
+  background:none!important;color:#3A2A00!important;font-family:'Kenney Future',sans-serif!important;font-weight:400!important;
+  min-height:46px;padding:0 4px!important;
+}
+body.gs-off .gm-lbb .ic,body.gs-off .gm-lbb span{color:#3A2A00!important}
+body.gs-off .gm-lbb:active{transform:translateY(2px)}
+/* dialogue */
+body.gs-off .qd{color:var(--gs-ink)!important}
+body.gs-off .qd-who b{color:var(--gs-ink)!important;font-family:'Kenney Future Narrow',sans-serif!important;font-weight:400!important;font-size:.8rem!important}
+body.gs-off .qd-say{color:#2E323A!important;font-size:max(.95rem,calc(var(--u)*1))!important;line-height:1.4!important}
+body.gs-off .qd-do{padding:.55em .9em!important}
+/* journal */
+body.gs-off .gs-panel{padding:6px 4px!important;color:var(--gs-ink)}
+body.gs-off .gs-panel::-webkit-scrollbar{width:8px}
+body.gs-off .gs-panel::-webkit-scrollbar-thumb{background:#9EA3AD;border-radius:4px}
+/* the old whiteboard frame from the first skin is replaced by the plate */
+body.gs-off.sk-off .gs-panel{box-shadow:none!important;border-bottom-width:18px!important}
+body.gs-off .gs-tab{
+  border:10px solid transparent!important;border-image:url(img/game/off/key-yellow.png) 30 fill / 10px stretch!important;
+  background:none;color:#3A2A00;font:400 .8rem/1 'Kenney Future',sans-serif;
+}
+/* scene floor colour behind the canvas */
+body.gs-off .gs-scene{background:#5D7480}
+
+/* ================= THEME: the lab (module 2) ================= */
+body.gs-lab{--gs-ink:#1D2A3A;--gs-blue:#1F8FD6}
+body.gs-lab .gs-play{background:#DDE5EC!important}
+body.gs-lab :is(.gs-play,.gs-page) .ux-hd > div:first-child,
+body.gs-lab .gm-slot,
+body.gs-lab .gs-play:not(.room-pc) .gs-panel{
+  border:16px solid transparent!important;border-bottom-width:22px!important;
+  border-image:url(img/game/lab/panel.png) 32 32 44 32 fill / 16px 16px 22px 16px stretch!important;
+  background:none!important;box-shadow:none!important;filter:drop-shadow(0 6px 10px rgba(20,40,60,.22));
+}
+body.gs-lab :is(.gs-play,.gs-page) .ux-hd > div:first-child{padding:0 6px!important;max-width:min(58vw,880px);margin:0!important;flex:0 1 auto!important;width:auto!important}
+body.gs-lab :is(.gs-play,.gs-page) .ux-hd .fz-h2{
+  font-family:'Fredoka','IBM Plex Sans',sans-serif!important;font-weight:600!important;color:var(--gs-ink)!important;
+  font-size:clamp(1.15rem,1.7vw,1.65rem)!important;line-height:1.1!important;letter-spacing:0!important;
+}
+body.gs-lab :is(.gs-play,.gs-page) .ux-kick{
+  border:0!important;background:var(--gs-blue)!important;color:#fff!important;border-radius:999px;
+  font:600 .72rem/1 'Fredoka',sans-serif!important;padding:.35em .8em!important;margin:0 0 6px!important;
+}
+body.gs-lab .gm-lbb{
+  border:10px solid transparent!important;border-image:url(img/game/lab/key-blue.png) 30 fill / 10px stretch!important;
+  background:none!important;color:#fff!important;font-family:'Fredoka',sans-serif!important;font-weight:600!important;
+  min-height:46px;padding:0 4px!important;
+}
+body.gs-lab .gm-lbb span,body.gs-lab .gm-lbb .ic{color:#fff!important}
+body.gs-lab .gm-lbb:active{transform:translateY(2px)}
+body.gs-lab .gs-play:not(.room-pc) .gs-panel{padding:4px 2px!important;margin:0!important}
+body.gs-lab .gs-tab{
+  border:10px solid transparent!important;border-image:url(img/game/lab/key-blue.png) 30 fill / 10px stretch!important;
+  background:none;color:#fff;font:600 .85rem/1 'Fredoka',sans-serif;
+}
+body.gs-lab .gs-play.room-pc{background:#0E1318!important}
+body.gs-lab .gs-play.room-pc .ux-hd > div:first-child,
+body.gs-lab .gs-play.room-pc .gm-slot{
+  border:16px solid transparent!important;border-bottom-width:22px!important;
+  border-image:url(img/game/lab/panel.png) 32 32 44 32 fill / 16px 16px 22px 16px stretch!important;
+  background:none!important;
+}
+body.gs-lab .gs-play.room-pc .ux-hd .fz-h2{color:var(--gs-ink)!important}
+body.gs-lab .gs-play.room-pc .gs-panel{top:var(--gs-hud)}
+body.gs-lab .gs-tab span{color:#fff!important}
+/* computer room: the HUD plate is light, so its labels go dark */
+body.gs-lab .room-pc .gm-slot :not(.gm-lbb):not(.gm-lbb *){color:var(--gs-ink)!important}
+
+/* ================= NARROW SCREENS: a stacked game screen ================= */
+/* tablet portrait and phone: HUD, dialogue, the scene at a fixed height, the journal under it;
+   the whole level scrolls, nothing floats over the 3D */
+@media (max-width:1000px){
+  body.gs section.gs-play.current{display:flex!important}
+  body.gs section.gs-play{
+    flex-direction:column;overflow-x:hidden;overflow-y:auto!important;
+    padding:0 0 calc(var(--gs-nav) + 12px)!important;
+  }
+  body.gs .gs-play > .ux-hd{flex-wrap:wrap;padding:10px 10px 0!important;gap:8px}
+  body.gs .gs-play > .ux-hd > div:first-child{flex:1 1 100%!important;max-width:none!important}
+  body.gs .gs-play > .ux-hd .gm-slot{flex:1 1 100%!important;width:auto!important}
+  body.gs .gs-play > .qd,body.gs .gs-shut > .qd{width:auto!important;margin:8px 10px 0!important;align-self:stretch}
+  body.gs .gs-scene,body.gs .gs-scene.gs-view{height:min(52vh,560px)!important;flex:none!important;margin-top:10px!important;padding-bottom:0!important;width:auto!important}
+  body.gs .gs-panel,body.gs .gs-shut .gs-panel{display:block!important;overflow:visible;margin:10px 10px 0!important}
+  body.gs .gs-tab{display:none}
+  /* fixed reading order whatever the DOM order: title, HUD, who talks, the scene, the journal */
+  body.gs .gs-play > .ux-hd{order:1}
+  body.gs .gs-play > .qd{order:2}
+  body.gs .gs-scene{order:3}
+  body.gs .gs-panel{order:4}
+  body.gs .gs-play > :not(.ux-hd):not(.qd):not(.gs-box){order:5}
+  body.gs .gs-play > :not(.ux-hd):not(.qd):not(.gs-box){margin:8px 10px!important}
+}
+@media (max-width:600px){
+  body.gs .gs-scene,body.gs .gs-scene.gs-view{height:44vh!important}
+  body.gs .qd{grid-template-columns:56px minmax(0,1fr)!important;padding:10px!important}
+  body.gs .qd-av{width:52px!important;height:50px!important}
+  body.gs .qd-who b,body.gs .qd-who strong{font-size:.55rem!important}
+  body.gs .ux-hd .fz-h2{font-size:1.05rem!important}
+  body.gs .gs-play .gm-hud{flex-wrap:nowrap!important;gap:8px!important}
+  body.gs .gs-play .gm-hb{flex:1 1 auto;min-width:0}
+  body.gs .gs-play .gm-hb em{display:none}
+  body.gs .gs-play .gm-lbb{flex:none;min-width:44px}
+  /* the portrait is enough on a phone: the name goes */
+  body.gs .qd-who > :not(.qd-av){display:none!important}
+}

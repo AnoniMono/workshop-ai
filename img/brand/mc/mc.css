@@ -1,0 +1,116 @@
+/* MC: Martina Cesarini brand layer for the workshop decks (brand identity v1.0).
+   Covers (.mc-cover) and the bottom bar (#nav). Paths are relative to the deck HTML.
+   Fonts: Manrope (titles, text) + JetBrains Mono (labels, numbers); mc.js adds the link. */
+:root{
+  --mc-viola:#5B21B6;--mc-v900:#3B0F80;--mc-v500:#7C3AED;--mc-v300:#A78BFA;--mc-v100:#DDD6FE;--mc-v50:#F1ECFB;
+  --mc-ink:#16111F;--mc-ink2:#221A30;--mc-or:#FF8A3D;--mc-or7:#C2410C;--mc-lav:#FAF8FC;
+  --mc-sans:'Manrope','Segoe UI',Arial,sans-serif;--mc-mono:'JetBrains Mono',Consolas,monospace;
+}
+
+/* ================= COVER: a lesson slide "su viola" ================= */
+section.slide.mc-cover{
+  background:var(--mc-viola)!important;color:#fff!important;
+  padding:clamp(28px,4.5vh,56px) 5vw calc(60px + clamp(24px,4vh,48px))!important;
+  grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);
+  grid-template-rows:auto minmax(0,1fr) auto;row-gap:clamp(20px,3vh,40px);
+  font-family:var(--mc-sans);overflow:hidden;
+}
+section.slide.mc-cover.current{display:grid!important}
+/* the decks style bare header/footer/img: reset them inside the cover */
+section.slide.mc-cover > *{margin:0!important}
+section.slide.mc-cover :is(.mc-top,.mc-foot){
+  background:none;border:0!important;border-radius:0;box-shadow:none!important;padding:0;position:static!important;
+  color:inherit;font-size:inherit;min-height:0;height:auto;
+}
+section.slide.mc-cover img{max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+.mc-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:24px}
+.mc-tag,.mc-where{font:700 clamp(.72rem,.85vw,.85rem)/1.2 var(--mc-mono);letter-spacing:.06em;color:var(--mc-v100);margin:0}
+.mc-where{text-transform:uppercase;text-align:right}
+.mc-main{grid-column:1/8;align-self:center}
+.mc-h{
+  font:800 clamp(2.6rem,5.6vw,6.2rem)/1.02 var(--mc-sans)!important;letter-spacing:-.04em!important;
+  color:#fff!important;margin:0 0 clamp(16px,2.6vh,28px)!important;text-wrap:balance;
+}
+.mc-cur{
+  display:inline-block;width:.5em;height:.11em;margin-left:.1em;vertical-align:baseline;
+  background:var(--mc-or);border-radius:.06em;animation:mcBlink 1.1s steps(1,end) infinite;
+}
+@keyframes mcBlink{50%{opacity:0}}
+.mc-lead{font:400 clamp(1.05rem,1.35vw,1.4rem)/1.55 var(--mc-sans);color:#EDE9FE;max-width:32em;margin:0}
+/* the programme of the day, as a terminal window */
+.mc-term{
+  grid-column:9/-1;align-self:center;margin:0;background:var(--mc-ink);border-radius:16px;overflow:hidden;
+  box-shadow:0 24px 48px -24px rgba(20,5,50,.6);
+}
+.mc-term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--mc-ink2)}
+.mc-term-bar i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+.mc-term-bar i:nth-child(2){background:#FEBC2E}
+.mc-term-bar i:nth-child(3){background:#28C840}
+.mc-term-bar span{margin-left:10px;font:500 .78rem/1 var(--mc-mono);color:#9C93B3}
+.mc-term ol{list-style:none;margin:0;padding:clamp(14px,2vh,22px) 20px clamp(16px,2.4vh,26px)}
+.mc-term li{font:500 clamp(.85rem,1.02vw,1.05rem)/1.95 var(--mc-mono);color:#E9E5F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-term li::before{content:'> ';color:var(--mc-or)}
+.mc-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.mc-lock{display:flex;align-items:center;gap:14px;font:700 clamp(1rem,1.2vw,1.2rem)/1 var(--mc-sans);color:#fff;letter-spacing:-.01em}
+.mc-lock img{width:clamp(40px,3.4vw,52px);height:auto;display:block}
+.mc-ente{display:flex;align-items:center;gap:clamp(14px,1.6vw,24px)}
+.mc-ente small{font:700 .72rem/1 var(--mc-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mc-v100)}
+.mc-ente img{height:clamp(34px,3.2vw,46px)!important;width:auto!important;display:block}
+/* on the cover the signature and the partners are on the slide: the bar keeps only its controls */
+html body:has(section.mc-cover.current) #nav :is(.mc-sign,.brand-nav){visibility:hidden}
+
+@media (max-width:1000px){
+  section.slide.mc-cover{grid-template-rows:auto auto auto auto;align-content:start;overflow-y:auto}
+  .mc-main,.mc-term{grid-column:1/-1}
+  .mc-main{align-self:start;margin-top:4vh}
+  .mc-term{max-width:560px}
+  .mc-h{font-size:clamp(2.4rem,7.6vw,4.6rem)!important}
+}
+@media (max-width:600px){
+  .mc-top{flex-direction:column;align-items:flex-start;gap:6px}
+  .mc-where{text-align:left}
+  .mc-h{font-size:clamp(2.1rem,10vw,2.8rem)!important}
+  .mc-term li{white-space:normal;line-height:1.6;padding:3px 0}
+  .mc-foot{flex-direction:column;align-items:flex-start;gap:18px}
+}
+
+/* ================= BOTTOM BAR (#nav): ink, the signature bottom left ================= */
+html body #nav{
+  background:var(--mc-ink)!important;border:0!important;border-top:1px solid rgba(250,248,252,.08)!important;
+  box-shadow:none!important;font-family:var(--mc-sans)!important;color:var(--mc-lav)!important;gap:8px!important;
+}
+html body #nav::before,html body #nav::after{display:none!important}
+html body #nav button{
+  font-family:var(--mc-sans)!important;font-weight:700!important;color:var(--mc-lav)!important;
+  background:rgba(250,248,252,.07)!important;border:0!important;border-radius:10px!important;
+  min-height:44px;min-width:44px;box-shadow:none!important;transform:none!important;
+  transition:background-color .15s ease!important;
+}
+html body #nav button:hover:not(:disabled){background:#2E2346!important}
+html body #nav button:disabled{opacity:.3!important}
+html body #nav button:focus-visible{outline:2px solid var(--mc-or)!important;outline-offset:2px!important}
+html body #nav #counter{font:700 .95rem/1 var(--mc-mono)!important;color:var(--mc-lav)!important;letter-spacing:.02em;min-width:4.2em;text-align:center}
+html body #nav #section-label{font:500 .8rem/1.2 var(--mc-mono)!important;color:#C9C2DA!important;letter-spacing:.02em;text-transform:none!important}
+html body #nav #section-label:not(:empty)::before{content:'> ';color:var(--mc-or)}
+/* the level dock (module 2 and 3): Via! is the one violet key */
+html body #nav .gl-dk span{font:700 .68rem/1.2 var(--mc-mono)!important;letter-spacing:.06em;text-transform:uppercase;color:var(--mc-v300)!important}
+html body #nav .gl-dk b{font:700 .9rem/1.2 var(--mc-sans)!important;color:var(--mc-lav)!important}
+html body #nav .gl-via{background:var(--mc-v500)!important;color:#fff!important}
+html body #nav .gl-via:hover{background:#6D28D9!important}
+html body #nav .gl-stop{background:var(--mc-or)!important;color:var(--mc-ink)!important}
+html body #nav .gl-stop:hover{background:#FF9F5E!important}
+html body #nav .gl-stop .ic{color:var(--mc-ink)!important}
+/* signature: symbol + name, always the first thing on the left */
+html body #nav .mc-sign{order:-1;display:flex;align-items:center;gap:10px;margin-right:6px;padding-right:14px;border-right:1px solid rgba(250,248,252,.1);flex:none;white-space:nowrap}
+html body #nav .mc-sign img{width:32px;height:32px;display:block}
+html body #nav .mc-sign b{display:block;font:700 .92rem/1.1 var(--mc-sans);color:#fff;letter-spacing:-.01em}
+html body #nav .mc-sign small{display:block;font:500 .66rem/1.3 var(--mc-mono);color:#9C93B3}
+/* the partners, smaller and after the signature */
+html body #nav .brand-nav{gap:12px!important;align-items:center;opacity:.9}
+html body #nav .brand-nav .mc-per{font:700 .62rem/1 var(--mc-mono);letter-spacing:.06em;text-transform:uppercase;color:#8E86A3}
+html body #nav .brand-nav img{height:24px!important;width:auto!important}
+html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
+@media (max-width:1000px){html body #nav .mc-sign span{display:none}html body #nav .mc-sign{padding-right:10px}}
+@media (max-width:700px){html body #nav .brand-nav .mc-per{display:none}}
+@media (prefers-reduced-motion:reduce){.mc-cur{animation:none}}
+/* /MC */
