@@ -4270,8 +4270,42 @@ var VOTE_PAGE='https://anonimono.github.io/workshop-ai/ai-workshop.html';
 var VOTE_ROOM=(function(){try{return new URLSearchParams(location.search).get('vota')}catch(e){return null}})();
 var VT={room:null,ch:null,votes:{},joined:{},qrLib:false,sb:null,sbWait:[],state:{},k:-1};
 function vtOn(){return !!(SUPA_URL&&SUPA_KEY)}
-function vtRoom(){if(VOTE_ROOM)return VOTE_ROOM;if(!VT.room){try{var sv=JSON.parse(localStorage.getItem('wsRoom')||'null');if(sv&&Date.now()-sv.t<8*3600e3)VT.room=sv.c}catch(e){}
-  if(!VT.room){var c='';for(var i=0;i<4;i++)c+='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[rnd(0,31)];VT.room=c;try{localStorage.setItem('wsRoom',JSON.stringify({c:c,t:Date.now()}))}catch(e){}}}return VT.room}
+function vtRoom(){if(VOTE_ROOM)return VOTE_ROOM;if(!VT.room){var k=vtRmKey();try{var sv=JSON.parse(localStorage.getItem(k)||'null');if(sv&&sv.c&&Date.now()-sv.t<8*3600e3)VT.room=sv.c}catch(e){}
+  if(!VT.room){VT.room=vtRmNew();VT.rmT=Date.now();try{localStorage.setItem(k,JSON.stringify({c:VT.room,t:VT.rmT}))}catch(e){}}}return VT.room}
+/* ROOM:START — stanze della classe. Ogni modulo ha la sua stanza anche sullo stesso PC
+   (chiave wsRoom@<file>), un codice nuovo non coincide con uno in uso, e «Nuova classe»
+   dà un codice nuovo e azzera classifica, livelli e pagine libere.
+   Codice di base: sta fuori dai segni M3: e fuori dalla regione «I PC dei ragazzi». */
+function vtRmMod(){return (VOTE_PAGE||location.pathname).split('/').pop()||'deck'}
+function vtRmKey(){return 'wsRoom@'+vtRmMod()}
+function vtRmStudent(){return /[?&]classe=/.test(location.search)}
+function vtRmUsed(){var u={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('wsRoom')===0){var v=JSON.parse(localStorage.getItem(k)||'null');if(v&&v.c)u[v.c]=1}}}catch(e){}return u}
+function vtRmNew(not){var u=vtRmUsed(),c;if(not)u[not]=1;do{c='';for(var i=0;i<4;i++)c+='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[rnd(0,31)]}while(u[c]);return c}
+/* sceglie un codice che nessuna classe sta usando sul server (se il server non risponde, va bene lo stesso) */
+function vtRmPick(not,cb,n){var c=vtRmNew(not);n=n||0;if(!vtOn()||n>5)return cb(c);var done=0,t=setTimeout(function(){if(!done){done=1;cb(c)}},4000);
+  vtSb(function(sb){sb.from('vote_rooms').select('room').in('room',[c,c+'PK',c+'GL',c+'NW']).limit(1).then(function(r){if(done)return;done=1;clearTimeout(t);if(r.data&&r.data.length)vtRmPick(not,cb,n+1);else cb(c)},function(){if(!done){done=1;clearTimeout(t);cb(c)}})})}
+/* codice appena creato: se sul server c'è già una classe più vecchia con lo stesso codice, se ne prende un altro */
+function vtRmCheck(){if(!VT.rmT||VOTE_ROOM||vtRmStudent()||!vtOn())return;var c=VT.room,t0=VT.rmT;
+  vtSb(function(sb){sb.from('vote_rooms').select('updated_at').in('room',[c+'PK',c+'GL']).then(function(r){
+    if(!(r.data||[]).some(function(x){return Date.parse(x.updated_at)<t0-1000}))return;
+    vtRmPick(c,function(n){try{localStorage.setItem(vtRmKey(),JSON.stringify({c:n,t:Date.now()}))}catch(e){}location.reload()})})})}
+/* «Nuova classe»: codice nuovo, si riparte dalla prima slide con classifica, livelli e pagine libere vuoti */
+function vtNewClass(){
+  if(!confirm('Nuova classe?\n\nIl deck prende un codice nuovo e riparte dalla prima slide: classifica, livelli e pagine libere si azzerano. I PC della classe di prima smettono di seguirvi.'))return;
+  var old=vtRoom(),b=document.querySelector('.rm-new button');if(b){b.disabled=true;b.textContent='Creo la classe…'}
+  vtRmPick(old,function(c){try{var ks=[],own=vtRmMod()==='stampa-3d-robotica.html'?['pkFree5','m3bb','m3Race','m3Pick']:['pkFree'];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+      if(k&&((k.indexOf(old)>=0&&k.indexOf('wsRoom')!==0)||own.indexOf(k)>=0))ks.push(k)}
+    ks.forEach(function(k){localStorage.removeItem(k)});localStorage.setItem(vtRmKey(),JSON.stringify({c:c,t:Date.now()}))}catch(e){}
+    location.replace(location.pathname)})}
+/* PC dello studente: con un codice di classe nuovo si richiede il nome e si riparte da zero */
+(function(){var m=/[?&]classe=([A-Za-z0-9]{4})(?:&|$)/.exec(location.search);if(!m)return;var c=m[1].toUpperCase();
+  try{if(localStorage.getItem('wsClass')===c)return;['wsName','glMine','m3bb','m3Race','m3Pick'].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem('wsClass',c)}catch(e){}})();
+/* il pulsante «Nuova classe» nel pannello dei PC del docente */
+window.addEventListener('load',function(){setTimeout(vtRmCheck,500);if(vtRmStudent()||typeof window.pkPanel!=='function')return;var p0=window.pkPanel;
+  window.pkPanel=function(){var r=p0.apply(this,arguments),o=document.getElementById('clOv'),c=o&&o.querySelector('.cl-card');if(!c||c.querySelector('.rm-new'))return r;
+    var d=document.createElement('div');d.className='rm-new';d.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,0,0,.14)';
+    d.innerHTML='<p style="margin:0;font-size:.95rem;line-height:1.45"><b>Arriva un’altra classe?</b> Codice nuovo, classifica e livelli azzerati.</p><button type="button" class="btn ghost" style="min-height:44px" onclick="vtNewClass()">Nuova classe</button>';c.appendChild(d);return r}});
+/* ROOM:END */
 function vtUrl(){return nwUrl()}
 function vtSb(cb){if(!vtOn())return;if(VT.sb)return cb(VT.sb);VT.sbWait.push(cb);if(VT.sbWait.length>1)return;
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
