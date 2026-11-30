@@ -50,7 +50,7 @@ section.slide.mc-cover img{max-width:none!important;border:0!important;border-ra
 .mc-term ol{list-style:none;margin:0;padding:clamp(14px,2vh,22px) 20px clamp(16px,2.4vh,26px)}
 .mc-term li{font:500 clamp(.85rem,1.02vw,1.05rem)/1.95 var(--mc-mono);color:#E9E5F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc-term li::before{content:'> ';color:var(--mc-or)}
-.mc-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.mc-cover .mc-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 .mc-lock{display:flex;align-items:center;gap:14px;font:700 clamp(1rem,1.2vw,1.2rem)/1 var(--mc-sans);color:#fff;letter-spacing:-.01em}
 .mc-lock img{width:clamp(40px,3.4vw,52px);height:auto;display:block}
 .mc-ente{display:flex;align-items:center;gap:clamp(14px,1.6vw,24px)}
@@ -60,7 +60,8 @@ section.slide.mc-cover img{max-width:none!important;border:0!important;border-ra
 html body:has(section.mc-cover.current) #nav :is(.mc-sign,.brand-nav){visibility:hidden}
 
 @media (max-width:1000px){
-  section.slide.mc-cover{grid-template-rows:auto auto auto auto;align-content:start;overflow-y:auto}
+  section.slide.mc-cover{grid-template-rows:auto auto minmax(auto,1fr) auto;align-content:start;overflow-y:auto}
+  .mc-term{align-self:start}
   .mc-main,.mc-term{grid-column:1/-1}
   .mc-main{align-self:start;margin-top:4vh}
   .mc-term{max-width:560px}
@@ -71,7 +72,7 @@ html body:has(section.mc-cover.current) #nav :is(.mc-sign,.brand-nav){visibility
   .mc-where{text-align:left}
   .mc-h{font-size:clamp(2.1rem,10vw,2.8rem)!important}
   .mc-term li{white-space:normal;line-height:1.6;padding:3px 0}
-  .mc-foot{flex-direction:column;align-items:flex-start;gap:18px}
+  .mc-cover .mc-foot{flex-direction:column;align-items:flex-start;gap:18px}
 }
 
 /* ================= BOTTOM BAR (#nav): ink, the signature bottom left ================= */
@@ -113,4 +114,14 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
 @media (max-width:1000px){html body #nav .mc-sign span{display:none}html body #nav .mc-sign{padding-right:10px}}
 @media (max-width:700px){html body #nav .brand-nav .mc-per{display:none}}
 @media (prefers-reduced-motion:reduce){.mc-cur{animation:none}}
+/* phone: the whole bar fits 360px; the partners stay, small */
+@media (max-width:520px){
+  html body #nav{gap:4px!important;padding-inline:8px!important}
+  html body #nav .mc-sign{margin:0;padding:0;border:0}
+  html body #nav .mc-sign img{width:28px;height:28px}
+  html body #nav #counter{min-width:0;font-size:.8rem!important;white-space:nowrap}
+  html body #nav .brand-nav{flex:0 1 auto;min-width:0;flex-direction:column;gap:4px!important;align-items:flex-end}
+  html body #nav .brand-nav i{display:none}
+  html body #nav .brand-nav img{height:14px!important}
+}
 /* /MC */

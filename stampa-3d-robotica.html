@@ -4325,6 +4325,21 @@ button.cm-r{cursor:pointer}button.cm-r:hover .cm-v{text-decoration:underline}
 .mb-aif{margin:.35em 0 0;font-size:.72em;color:#2F5F5B}
 .mb-br li.mb-bon b{color:#2E7D46}
 @media (max-width:600px){.my-ai-b{flex:1;min-width:0;padding:.4em .2em .3em;font-size:.7em}}
+
+/* indirizzo corto + codice */
+.pk-en{display:block;line-height:1.25}
+.pk-en b{display:block;font:600 1em/1.3 var(--a-fm,ui-monospace,Consolas,monospace);word-break:normal;overflow-wrap:anywhere}
+.pk-en em{display:block;margin-top:.15em;font-style:normal}
+.pk-en em i{font:700 1.5em/1.1 var(--a-fm,ui-monospace,Consolas,monospace);font-style:normal;letter-spacing:.16em;padding-left:.15em}
+.gl-join{flex-wrap:wrap}.gl-join>p{flex:1 1 9em}.gl-join .pk-en{flex:1 1 100%;font-size:1rem}
+.gl-jbig .pk-en{font-size:clamp(1.2rem,2vw,1.9rem)}.gl-jbig>p{flex:none}
+.cl-url .pk-en em i{font-size:1.7em}
+#nav #pkCode{flex:none;font:500 .8rem/1 var(--a-fm,monospace);color:#C9C2DA;white-space:nowrap}#nav #pkCode b{font-size:1.15em;letter-spacing:.12em;color:#fff}
+@media (max-width:1400px){#nav.gl-on .gl-dk{display:none}}
+@media (max-width:1150px){#nav #pkCode{display:none}}
+@media (max-height:800px){.gl-board{padding-top:28px;padding-bottom:28px}.gl-rk li{padding:.22em .8em}}
+/* il campo del nome resta leggibile anche con il browser in modalità scura */
+.cl-nm input{color-scheme:light;background:#fff;color:#151B2C}
 /* ---- da vicino: il pezzo sotto la lente ---- */
 #my3d.mz-lens::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 34%,rgba(18,24,28,.55) 46%,rgba(18,24,28,.82) 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 #my3d.mz-lens::before{content:"";position:absolute;left:50%;top:50%;z-index:3;pointer-events:none;width:min(66%,66vh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:6px solid #2A3238;box-shadow:0 0 0 2px #59646B,inset 0 0 30px rgba(0,0,0,.35)}
@@ -4693,7 +4708,7 @@ button.cm-r{cursor:pointer}button.cm-r:hover .cm-v{text-decoration:underline}
 .cv-qr{display:block;width:76px;height:76px;padding:4px;background:#fff;border-radius:3px}
 .cv-qr img,.cv-qr canvas{display:block;width:100%!important;height:100%!important}
 .cv-join p{margin:0;max-width:11em;font-size:max(.74rem,calc(var(--u,10px)*.8));line-height:1.35;color:#AEB3BC}
-.cv-join b{display:block;margin-top:.25em;font:600 1em/1.3 var(--a-fm,monospace);color:#F3EADA;word-break:break-all}
+.cv-join p{max-width:none!important}.cv-join .pk-en{margin-top:.3em;color:#F3EADA;font-size:1.05em}
 .cv-box.res .cv-main{grid-template-columns:auto minmax(0,1fr) auto}
 .cv-box.res .cv-q,.cv-box.res .cv-s{grid-column:auto;grid-row:auto}
 .cv-win{font-size:max(1.2rem,calc(var(--u,10px)*1.6))!important;color:#F5B300!important}
@@ -5016,6 +5031,19 @@ body.sk-off .gl-board{
 }
 body.sk-off .gl-board :is(h2,h3,.gl-k,.gl-clock){color:var(--chalk)!important;font-family:var(--hand)!important}
 body.sk-off .gl-board .gl-k{color:#F7D774!important;letter-spacing:0;text-transform:none;font-size:1.1rem}
+/* tutto quello che sta sulla lavagna è gesso: niente riquadri bianchi sotto al testo chiaro */
+body.sk-off .gl-board :is(.gl-ct div,.gl-join,.gl-rk li,.gl-rk li.done){background:rgba(0,0,0,.16);border-color:rgba(241,239,230,.34);color:var(--chalk)}
+body.sk-off .gl-board .gl-ct div{border-bottom:3px solid #F7D774}
+body.sk-off .gl-board .gl-rk li:nth-child(-n+3){border-left:4px solid #F7D774}
+body.sk-off .gl-board .gl-rk li.done{background:rgba(95,203,134,.16);border-color:rgba(140,230,170,.55)}
+body.sk-off .gl-board :is(.gl-ct dt,.gl-ct dd,.gl-join p,.gl-nm,.gl-nm small,.gl-pt,.gl-empty,.gl-more){color:var(--chalk)}
+body.sk-off .gl-board :is(.gl-join b,.gl-n){color:#F7D774}
+body.sk-off .gl-board .gl-pb{background:rgba(241,239,230,.22)}
+body.sk-off .gl-board .gl-pb i{background:#F7D774}
+body.sk-off .gl-board .gl-rk li.done .gl-pb i{background:#7CDB9C}
+body.sk-off .gl-board .gl-clock .ic{color:#F7D774}
+/* il QR resta su bianco, con il suo margine, altrimenti i telefoni non lo leggono */
+body.sk-off .gl-board .cl-qr{background:#fff;padding:10px}
 /* -- waiting screen = a terminal waiting for the go -- */
 body.sk-off .gl-lc{background:var(--term);border-top:0;box-shadow:0 0 0 1px #000,0 18px 44px rgba(0,0,0,.45);font-family:'JetBrains Mono',monospace}
 body.sk-off .gl-lc .gl-k{color:#7E9A84}
@@ -5085,6 +5113,12 @@ body.gs .gs-play .gm-hb{flex:1 1 auto!important;min-width:0}
 body.gs .gs-play .gm-hb em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.gs .gs-play .gm-ct{flex:none}
 body.gs .gs-play .gm-lbb{flex:none!important;white-space:nowrap}
+/* the HUD sits in the right column: below 1700px the Classifica key keeps only its trophy
+   (the word stays for screen readers) so the XP line is not cut */
+@media (max-width:1700px){
+  body.gs .gm-lbb{min-width:46px;justify-content:center}
+  body.gs .gm-lbb span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
 /* the level container dissolves: its two columns become cells of the screen grid */
 body.gs .gs-play > .gs-box{display:contents!important}
 body.gs .gs-scene{
@@ -5261,6 +5295,12 @@ body.gs-lab .room-pc .gm-slot :not(.gm-lbb):not(.gm-lbb *){color:var(--gs-ink)!i
   body.gs .gs-scene,body.gs .gs-scene.gs-view{height:min(52vh,560px)!important;flex:none!important;margin-top:10px!important;padding-bottom:0!important;width:auto!important}
   body.gs .gs-panel,body.gs .gs-shut .gs-panel{display:block!important;overflow:visible;margin:10px 10px 0!important}
   body.gs .gs-tab{display:none}
+  /* fixed reading order whatever the DOM order: title, HUD, who talks, the scene, the journal */
+  body.gs .gs-play > .ux-hd{order:1}
+  body.gs .gs-play > .qd{order:2}
+  body.gs .gs-scene{order:3}
+  body.gs .gs-panel{order:4}
+  body.gs .gs-play > :not(.ux-hd):not(.qd):not(.gs-box){order:5}
   body.gs .gs-play > :not(.ux-hd):not(.qd):not(.gs-box){margin:8px 10px!important}
 }
 @media (max-width:600px){
@@ -5276,6 +5316,133 @@ body.gs-lab .room-pc .gm-slot :not(.gm-lbb):not(.gm-lbb *){color:var(--gs-ink)!i
   /* the portrait is enough on a phone: the name goes */
   body.gs .qd-who > :not(.qd-av){display:none!important}
 }
+/* MC: Martina Cesarini brand layer for the workshop decks (brand identity v1.0).
+   Covers (.mc-cover) and the bottom bar (#nav). Paths are relative to the deck HTML.
+   Fonts: Manrope (titles, text) + JetBrains Mono (labels, numbers); mc.js adds the link. */
+:root{
+  --mc-viola:#5B21B6;--mc-v900:#3B0F80;--mc-v500:#7C3AED;--mc-v300:#A78BFA;--mc-v100:#DDD6FE;--mc-v50:#F1ECFB;
+  --mc-ink:#16111F;--mc-ink2:#221A30;--mc-or:#FF8A3D;--mc-or7:#C2410C;--mc-lav:#FAF8FC;
+  --mc-sans:'Manrope','Segoe UI',Arial,sans-serif;--mc-mono:'JetBrains Mono',Consolas,monospace;
+}
+
+/* ================= COVER: a lesson slide "su viola" ================= */
+section.slide.mc-cover{
+  background:var(--mc-viola)!important;color:#fff!important;
+  padding:clamp(28px,4.5vh,56px) 5vw calc(60px + clamp(24px,4vh,48px))!important;
+  grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(16px,2vw,32px);
+  grid-template-rows:auto minmax(0,1fr) auto;row-gap:clamp(20px,3vh,40px);
+  font-family:var(--mc-sans);overflow:hidden;
+}
+section.slide.mc-cover.current{display:grid!important}
+/* the decks style bare header/footer/img: reset them inside the cover */
+section.slide.mc-cover > *{margin:0!important}
+section.slide.mc-cover :is(.mc-top,.mc-foot){
+  background:none;border:0!important;border-radius:0;box-shadow:none!important;padding:0;position:static!important;
+  color:inherit;font-size:inherit;min-height:0;height:auto;
+}
+section.slide.mc-cover img{max-width:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+.mc-top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:24px}
+.mc-tag,.mc-where{font:700 clamp(.72rem,.85vw,.85rem)/1.2 var(--mc-mono);letter-spacing:.06em;color:var(--mc-v100);margin:0}
+.mc-where{text-transform:uppercase;text-align:right}
+.mc-main{grid-column:1/8;align-self:center}
+.mc-h{
+  font:800 clamp(2.6rem,5.6vw,6.2rem)/1.02 var(--mc-sans)!important;letter-spacing:-.04em!important;
+  color:#fff!important;margin:0 0 clamp(16px,2.6vh,28px)!important;text-wrap:balance;
+}
+.mc-cur{
+  display:inline-block;width:.5em;height:.11em;margin-left:.1em;vertical-align:baseline;
+  background:var(--mc-or);border-radius:.06em;animation:mcBlink 1.1s steps(1,end) infinite;
+}
+@keyframes mcBlink{50%{opacity:0}}
+.mc-lead{font:400 clamp(1.05rem,1.35vw,1.4rem)/1.55 var(--mc-sans);color:#EDE9FE;max-width:32em;margin:0}
+/* the programme of the day, as a terminal window */
+.mc-term{
+  grid-column:9/-1;align-self:center;margin:0;background:var(--mc-ink);border-radius:16px;overflow:hidden;
+  box-shadow:0 24px 48px -24px rgba(20,5,50,.6);
+}
+.mc-term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--mc-ink2)}
+.mc-term-bar i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+.mc-term-bar i:nth-child(2){background:#FEBC2E}
+.mc-term-bar i:nth-child(3){background:#28C840}
+.mc-term-bar span{margin-left:10px;font:500 .78rem/1 var(--mc-mono);color:#9C93B3}
+.mc-term ol{list-style:none;margin:0;padding:clamp(14px,2vh,22px) 20px clamp(16px,2.4vh,26px)}
+.mc-term li{font:500 clamp(.85rem,1.02vw,1.05rem)/1.95 var(--mc-mono);color:#E9E5F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-term li::before{content:'> ';color:var(--mc-or)}
+.mc-cover .mc-foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.mc-lock{display:flex;align-items:center;gap:14px;font:700 clamp(1rem,1.2vw,1.2rem)/1 var(--mc-sans);color:#fff;letter-spacing:-.01em}
+.mc-lock img{width:clamp(40px,3.4vw,52px);height:auto;display:block}
+.mc-ente{display:flex;align-items:center;gap:clamp(14px,1.6vw,24px)}
+.mc-ente small{font:700 .72rem/1 var(--mc-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mc-v100)}
+.mc-ente img{height:clamp(34px,3.2vw,46px)!important;width:auto!important;display:block}
+/* on the cover the signature and the partners are on the slide: the bar keeps only its controls */
+html body:has(section.mc-cover.current) #nav :is(.mc-sign,.brand-nav){visibility:hidden}
+
+@media (max-width:1000px){
+  section.slide.mc-cover{grid-template-rows:auto auto minmax(auto,1fr) auto;align-content:start;overflow-y:auto}
+  .mc-term{align-self:start}
+  .mc-main,.mc-term{grid-column:1/-1}
+  .mc-main{align-self:start;margin-top:4vh}
+  .mc-term{max-width:560px}
+  .mc-h{font-size:clamp(2.4rem,7.6vw,4.6rem)!important}
+}
+@media (max-width:600px){
+  .mc-top{flex-direction:column;align-items:flex-start;gap:6px}
+  .mc-where{text-align:left}
+  .mc-h{font-size:clamp(2.1rem,10vw,2.8rem)!important}
+  .mc-term li{white-space:normal;line-height:1.6;padding:3px 0}
+  .mc-cover .mc-foot{flex-direction:column;align-items:flex-start;gap:18px}
+}
+
+/* ================= BOTTOM BAR (#nav): ink, the signature bottom left ================= */
+html body #nav{
+  background:var(--mc-ink)!important;border:0!important;border-top:1px solid rgba(250,248,252,.08)!important;
+  box-shadow:none!important;font-family:var(--mc-sans)!important;color:var(--mc-lav)!important;gap:8px!important;
+}
+html body #nav::before,html body #nav::after{display:none!important}
+html body #nav button{
+  font-family:var(--mc-sans)!important;font-weight:700!important;color:var(--mc-lav)!important;
+  background:rgba(250,248,252,.07)!important;border:0!important;border-radius:10px!important;
+  min-height:44px;min-width:44px;box-shadow:none!important;transform:none!important;
+  transition:background-color .15s ease!important;
+}
+html body #nav button:hover:not(:disabled){background:#2E2346!important}
+html body #nav button:disabled{opacity:.3!important}
+html body #nav button:focus-visible{outline:2px solid var(--mc-or)!important;outline-offset:2px!important}
+html body #nav #counter{font:700 .95rem/1 var(--mc-mono)!important;color:var(--mc-lav)!important;letter-spacing:.02em;min-width:4.2em;text-align:center}
+html body #nav #section-label{font:500 .8rem/1.2 var(--mc-mono)!important;color:#C9C2DA!important;letter-spacing:.02em;text-transform:none!important}
+html body #nav #section-label:not(:empty)::before{content:'> ';color:var(--mc-or)}
+/* the level dock (module 2 and 3): Via! is the one violet key */
+html body #nav .gl-dk span{font:700 .68rem/1.2 var(--mc-mono)!important;letter-spacing:.06em;text-transform:uppercase;color:var(--mc-v300)!important}
+html body #nav .gl-dk b{font:700 .9rem/1.2 var(--mc-sans)!important;color:var(--mc-lav)!important}
+html body #nav .gl-via{background:var(--mc-v500)!important;color:#fff!important}
+html body #nav .gl-via:hover{background:#6D28D9!important}
+html body #nav .gl-stop{background:var(--mc-or)!important;color:var(--mc-ink)!important}
+html body #nav .gl-stop:hover{background:#FF9F5E!important}
+html body #nav .gl-stop .ic{color:var(--mc-ink)!important}
+/* signature: symbol + name, always the first thing on the left */
+html body #nav .mc-sign{order:-1;display:flex;align-items:center;gap:10px;margin-right:6px;padding-right:14px;border-right:1px solid rgba(250,248,252,.1);flex:none;white-space:nowrap}
+html body #nav .mc-sign img{width:32px;height:32px;display:block}
+html body #nav .mc-sign b{display:block;font:700 .92rem/1.1 var(--mc-sans);color:#fff;letter-spacing:-.01em}
+html body #nav .mc-sign small{display:block;font:500 .66rem/1.3 var(--mc-mono);color:#9C93B3}
+/* the partners, smaller and after the signature */
+html body #nav .brand-nav{gap:12px!important;align-items:center;opacity:.9}
+html body #nav .brand-nav .mc-per{font:700 .62rem/1 var(--mc-mono);letter-spacing:.06em;text-transform:uppercase;color:#8E86A3}
+html body #nav .brand-nav img{height:24px!important;width:auto!important}
+html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
+@media (max-width:1000px){html body #nav .mc-sign span{display:none}html body #nav .mc-sign{padding-right:10px}}
+@media (max-width:700px){html body #nav .brand-nav .mc-per{display:none}}
+@media (prefers-reduced-motion:reduce){.mc-cur{animation:none}}
+/* phone: the whole bar fits 360px; the partners stay, small */
+@media (max-width:520px){
+  html body #nav{gap:4px!important;padding-inline:8px!important}
+  html body #nav .mc-sign{margin:0;padding:0;border:0}
+  html body #nav .mc-sign img{width:28px;height:28px}
+  html body #nav #counter{min-width:0;font-size:.8rem!important;white-space:nowrap}
+  html body #nav .brand-nav{flex:0 1 auto;min-width:0;flex-direction:column;gap:4px!important;align-items:flex-end}
+  html body #nav .brand-nav i{display:none}
+  html body #nav .brand-nav img{height:14px!important}
+}
+/* /MC */
 /* /M3:CSS */
 </style>
 
@@ -5286,6 +5453,21 @@ body.gs-lab .room-pc .gm-slot :not(.gm-lbb):not(.gm-lbb *){color:var(--gs-ink)!i
 
 <!-- 1 COVER -->
 <!-- M3:SLIDES1 -->
+<section class="slide mc-cover" data-section="Apertura" id="sCV">
+  <header class="mc-top"><p class="mc-tag">&lt;modulo 03 /&gt;</p><p class="mc-where">Siena · workshop di 3 ore</p></header>
+  <div class="mc-main">
+    <h1 class="mc-h">Stampa 3D e robotica<span class="mc-cur" aria-hidden="true"></span></h1>
+    <p class="mc-lead">Un cobot fermo e cinque guasti da riparare: si progetta, si stampa e si programma, con l’AI come collega e l’ultima parola a voi.</p>
+  </div>
+  <figure class="mc-term" aria-label="Il programma del modulo">
+    <div class="mc-term-bar" aria-hidden="true"><i></i><i></i><i></i><span>modulo-03 · programma</span></div>
+    <ol><li>la chiamata</li><li>la diagnosi</li><li>i giunti</li><li>la pinza nuova</li><li>la scheda della pinza</li><li>la camera che sbaglia</li><li>la presa</li><li>collaudo e firma</li><li>dove lavora già l’AI</li></ol>
+  </figure>
+  <footer class="mc-foot">
+    <span class="mc-lock"><img src="img/brand/mc/mc-symbol-white.svg" alt="" width="52" height="52">martina cesarini</span>
+    <span class="mc-ente"><small>per</small><img src="img/brand/fondazione-vita-white.png" alt="Fondazione VITA"><img src="img/brand/fondazione-saihub-white.png" alt="Fondazione SAIHUB"></span>
+  </footer>
+</section>
 <section class="slide darktext s-light ux st-slide" data-section="La chiamata" id="sTD">
   <header class="ux-hd"><div><p class="ux-kick">La chiamata</p><h2 class="fz-h2">Squilla il telefono: il cobot di Valle Verde è fermo</h2></div><div class="gm-slot"></div></header>
   <div class="ch"><div class="ch-call" id="chCall"></div><div class="ch-map" id="chPlan"></div></div>
@@ -5497,7 +5679,7 @@ body.gs-lab .room-pc .gm-slot :not(.gm-lbb):not(.gm-lbb *){color:var(--gs-ink)!i
   <span id="section-label"></span>
   <span class="nav-cr">© 2026 Martina Cesarini</span>
   <span class="brand-nav"><img src="img/brand/fondazione-vita-white.png" alt="Fondazione VITA"><i></i><img class="bn-s" src="img/brand/fondazione-saihub-wordmark-white.png" alt="Fondazione SAIHUB"></span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                              <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
   <button class="hide-sm" onclick="toggleFs()" title="Schermo intero" aria-label="Schermo intero"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 
@@ -6203,7 +6385,7 @@ function vtRoom(){if(VOTE_ROOM)return VOTE_ROOM;if(!VT.room){try{var sv=JSON.par
 function vtUrl(){return nwUrl()}
 function vtSb(cb){if(!vtOn())return;if(VT.sb)return cb(VT.sb);VT.sbWait.push(cb);if(VT.sbWait.length>1)return;
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-  s.onload=function(){VT.sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});var w=VT.sbWait;VT.sbWait=[];w.forEach(function(f){f(VT.sb)})};document.head.appendChild(s)}
+  s.onload=function(){VT.sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});var w=VT.sbWait;VT.sbWait=[];w.forEach(function(f){f(VT.sb)});var e=G('vtErr');if(e)e.remove()};s.onerror=function(){s.remove();if(!G('vtErr')){var e=document.createElement('p');e.id='vtErr';e.setAttribute('role','alert');e.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:200;margin:0;padding:14px 18px;background:#7A1410;color:#fff;font:600 1rem/1.4 system-ui;border-radius:6px;text-align:center';e.textContent=/[?&](classe|vota)=/.test(location.search)?'Collegamento bloccato dalla rete: avvisate il docente. Riprovo da solo tra poco.':'La rete blocca il collegamento con i PC e i telefoni della classe. Riprovo da solo tra poco.';document.body.appendChild(e)}var w=VT.sbWait;VT.sbWait=[];setTimeout(function(){w.forEach(function(f){vtSb(f)})},10000)};document.head.appendChild(s)}
 function vtState(st){if(st.open===undefined)st.open=true;VT.open=st.open;VT.pub=true;VT.state=st;vtSb(function(sb){sb.from('vote_rooms').upsert({room:vtRoom(),state:st,updated_at:new Date().toISOString()}).then(function(r){if(r.error)console.warn('voto:',r.error.message)})})}
 function vtStop(){clearInterval(VT.poll);VT.poll=null;VT.k=-1}
 function vtPoll(){var k=VT.k;vtSb(function(sb){sb.from('votes').select('voter,q,choice').eq('room',vtRoom()).in('q',[-1,k]).range(0,999).then(function(res){if(!res.data||VT.k!==k)return;var v={},j={};res.data.forEach(function(r){if(r.q===-1)j[r.voter]=1;else v[r.voter]=r.choice});VT.votes=v;VT.joined=j;vtBars();vtJoinCount()})})}
@@ -8114,6 +8296,7 @@ function slShow(id,fn){var s=G(id);if(!s)return;var was=s.classList.contains('cu
    Il docente può rendere «libere» alcune pagine: lì il ragazzo può andare per conto suo. */
 var PK_ROOM=(function(){try{var c=new URLSearchParams(location.search).get('classe');return c&&/^[A-Za-z0-9]{4}$/.test(c)?c.toUpperCase():''}catch(e){return ''}})();
 var PK={s:0,u:[],k:'',t:0,poll:0,warn:0};
+var PK_SHORT='anonimono.github.io/workshop-ai';
 function pkSlides(){return [].slice.call(document.querySelectorAll('.slide'))}
 function pkIdx(){var a=pkSlides();for(var i=0;i<a.length;i++)if(a[i].classList.contains('current'))return i+1;return 1}
 function pkUrl(){return (VOTE_PAGE||location.origin+location.pathname)+'?classe='+vtRoom()}
@@ -8124,7 +8307,7 @@ function pkInit(){
   if(vtOn()&&!VOTE_ROOM&&!NW_ROOM){setInterval(pkPublish,1500)}
   setInterval(pkChip,500)}
 function pkPublish(){var s=pkIdx(),k=vtRoom()+'|'+s+'|'+PK.u.join(',');if(k===PK.k&&Date.now()-PK.t<15000)return;PK.k=k;PK.t=Date.now();
-  vtSb(function(sb){sb.from('vote_rooms').upsert({room:vtRoom()+'PK',state:{s:s,u:PK.u},updated_at:new Date().toISOString()}).then(function(r){if(r.error)PK.k=''})})}
+  vtSb(function(sb){sb.from('vote_rooms').upsert({room:vtRoom()+'PK',state:{s:s,u:PK.u,m:(VOTE_PAGE||location.pathname).split('/').pop()},updated_at:new Date().toISOString()}).then(function(r){if(r.error)PK.k=''})})}
 function pkChip(){var c=G('pkChip'),sl=pkSlides()[pkIdx()-1];if(!c){c=document.createElement('p');c.id='pkChip';c.className='cl-chip';document.body.appendChild(c)}
   var free=sl&&PK.u.indexOf(sl.id)>=0;c.classList.toggle('on',free);c.innerHTML=free?'<svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Pagina libera sui PC':''}
 /* pannello del docente */
@@ -8132,7 +8315,7 @@ function pkPanel(){var o=G('clOv');if(!o){o=document.createElement('div');o.id='
   var sl=pkSlides()[pkIdx()-1],free=PK.u.indexOf(sl.id)>=0,tt=function(s){var h=s.querySelector('h2,h1');return h?h.textContent.trim():(s.getAttribute('data-section')||'')};
   o.innerHTML='<div class="cl-card"><button class="cl-x" onclick="G(\'clOv\').classList.remove(\'on\')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>'+
    '<p class="cl-k">I PC dei ragazzi</p><h3>Aprite questo indirizzo sui PC</h3>'+
-   '<div class="cl-grid"><div><p class="cl-url">'+pkUrl().replace(/^https?:\/\//,'')+'</p>'+
+   '<div class="cl-grid"><div><p class="cl-url">'+PK_SHORT+'</p>'+'<p class="cl-code">Codice <b>'+vtRoom()+'</b></p>'+
    '<p class="cl-p">Ognuno scrive il suo nome. Poi il PC <b>segue la vostra slide</b>: quando andate avanti voi, vanno avanti anche loro. Nelle pagine libere possono muoversi da soli.</p>'+
    '<p class="cl-n" id="clN">'+(vtOn()?'…':'Collegamento non disponibile')+'</p></div><div class="cl-qr" id="clQr" data-qr="'+pkUrl()+'" data-size="220"></div></div>'+
    '<div class="cl-pg"><p><b>Questa pagina</b> · '+pkIdx()+' · '+tt(sl)+'</p><button class="btn'+(free?' ghost':'')+'" onclick="pkFree(\''+sl.id+'\')">'+(free?'Blocca questa pagina':'Rendi libera questa pagina')+'</button></div>'+
@@ -11711,7 +11894,8 @@ var GL={st:null,cur:'',show:'',rows:[],nconn:0,bt:0,rt:0,mine:{},rep:'',rept:0,p
 function glReg(id,o){GL_LV[id]=o}
 function glKey(){return vtRoom()+'GL'}
 function glSlide(){var s=pkSlides()[pkIdx()-1];return s?s.id:''}
-function glLvNum(id){return pkSlides().indexOf(G(id))+1}
+/* la copertina non è un livello */
+function glLvNum(id){return pkSlides().filter(function(s){return s.id!=="sCV"}).indexOf(G(id))+1}
 function glFmt(ms){var s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function glRun(id){var st=GL.st;return st&&st.id===id?st:null}
 
@@ -11773,20 +11957,26 @@ function glTick(){var id=glSlide();if(id!==GL.cur){GL.cur=id;GL.show='';if(PK_RO
       '<button type="button" class="gl-sw" aria-label="QR per i ragazzi" title="QR per i ragazzi" onclick="pkPanel()">'+M3_IC('scan')+'<span>QR</span></button>');
   if(dock._h!==h){dock.innerHTML=h;dock._h=h}dock.hidden=false;
   if(show!=='board'||!run){if(bd)bd.hidden=true;return}
-  if(!bd){bd=document.createElement('div');bd.id='glBoard';bd.className='gl-board';document.body.appendChild(bd)}
+  bd=bd||G('glBoard');if(!bd){bd=document.createElement('div');bd.id='glBoard';bd.className='gl-board';document.body.appendChild(bd)}
   var R=glRank(),key=JSON.stringify([R.map(function(r){var x=r.d.gl;return [r.n,x.pts,x.s,x.done,x.l,x.st]}),GL.nconn,run.on,run.run]);
   if(bd._k===key&&!bd.hidden){var te=G('glTm');if(te)te.textContent=tm;return}bd._k=key;
   var fin=R.filter(function(r){return r.d.gl.done}).length,
     b='<div class="gl-bl"><p class="gl-k">Livello '+glLvNum(id)+' · '+(run.on?'in corso':'finito')+'</p><h2>'+esc(lv.n)+'</h2>'+
      '<p class="gl-clock'+(run.on?' on':'')+'">'+M3_IC(run.on?'timer':'flag')+'<b id="glTm">'+tm+'</b></p>'+
      '<dl class="gl-ct"><div><dt>Collegati</dt><dd>'+GL.nconn+'</dd></div><div><dt>In gioco</dt><dd>'+R.length+'</dd></div><div><dt>Finito</dt><dd>'+fin+'</dd></div></dl>'+
-     (R.length?'<div class="gl-join"><div class="gl-qs"></div><p>Non siete ancora dentro? Inquadrate il codice o aprite<br><b>'+esc(pkUrl().replace(/^https?:\/\//,''))+'</b></p></div>':'')+'</div>'+
+     (R.length?'<div class="gl-join"><div class="gl-qs"></div><p>Non siete ancora dentro? Inquadrate il QR o andate su</p>'+pkEnter()+'</div>':'')+'</div>'+
      '<div class="gl-br"><p class="gl-k">Classifica del livello</p>'+(R.length?'<ol class="gl-rk">'+R.slice(0,10).map(function(r,i){var x=r.d.gl,p=x.of?Math.min(1,x.s/x.of):0;
         return '<li class="'+(x.done?'done':'')+'"><b class="gl-n">'+(i+1)+'</b><span class="gl-nm">'+esc(ksName(r.n))+'<small>'+esc(x.done?'Finito':x.l||'')+'</small></span><i class="gl-pb"><i style="width:'+Math.round(p*100)+'%"></i></i><span class="gl-st">'+(x.st?mbStars?mbStars(x.st):x.st+'★':'')+'</span><b class="gl-pt">'+x.pts+'</b></li>'}).join('')+'</ol>'+
         (R.length>10?'<p class="gl-more">e altri '+(R.length-10)+'</p>':''):'<p class="gl-empty">'+(run.on?'Ancora nessun progresso: i primi arrivano tra pochi secondi.':'Nessuno ha giocato questo livello.')+'</p>'+
-        (run.on?'<div class="gl-join gl-jbig"><div class="gl-qs"></div><p>Entrate nel livello: inquadrate il codice o aprite<br><b>'+esc(pkUrl().replace(/^https?:\/\//,''))+'</b></p></div>':''))+'</div>';
+        (run.on?'<div class="gl-join gl-jbig"><div class="gl-qs"></div><p>Entrate nel livello: inquadrate il QR o andate su</p>'+pkEnter()+'</div>':''))+'</div>';
   bd.innerHTML=b;bd.hidden=false;var q=bd.querySelector('.gl-qs');if(q){var big=!!q.closest('.gl-jbig'),u=pkUrl(),k=u+(big?'b':'s');
     if(!GL.qr||GL.qr._k!==k){GL.qr=document.createElement('div');GL.qr.className='cl-qr';GL.qr._k=k;GL.qr.setAttribute('data-qr',u);GL.qr.setAttribute('data-size',big?260:132);q.appendChild(GL.qr);vtQr(GL.qr,u,big?260:132)}q.appendChild(GL.qr)}}
+
+/* come si entra senza QR: indirizzo corto + codice della classe, in un punto solo */
+var PK_SHORT='anonimono.github.io/workshop-ai';
+function pkEnter(){return '<span class="pk-en"><b>'+PK_SHORT+'</b><em>Codice <i>'+vtRoom()+'</i></em></span>'}
+/* il codice resta nella barra del proiettore, per chi arriva in ritardo */
+function pkCodeInit(){var n=G('nav');if(!n||PK_ROOM||G('pkCode'))return;var c=document.createElement('span'),r=n.querySelector('#clBtn');c.id='pkCode';c.innerHTML='Codice <b>'+vtRoom()+'</b>';n.insertBefore(c,r&&r.parentNode===n?r:null)}
 /* ---------- Il cobot Comau MyCo, da solo in scena ----------
    Unità: 1 = 10 cm. Giunti a "nocca" sfalsati come nel modello vero, tappi blu senza marchi. */
 var MY={sc:null,tab:'ax',ax:0,auto:1,all:0,d:[0,0,0,0,0,0],oi:0,fly:null,seen:{},won:0};
@@ -13632,6 +13822,10 @@ function viTest(f,thr){var R={ok:0,bad:0,miss:0,nT:0,cm:{T:{T:0,C:0,L:0},C:{T:0,
   VI_TS.forEach(function(x){var c=LN_K[x[0]][0],p=viPred(x[0],x[1],f);R.cm[c][p.c]++;if(p.c===c)R.acc++;if(c==='T')R.nT++;
     if(p.c==='T')R.pts.push([p.p,c==='T']);if(p.c==='T'&&p.p>=thr){if(c==='T')R.ok++;else R.bad++}else if(c==='T')R.miss++});
   R.acc/=VI_TS.length;return R}
+/* con questo modello esiste una soglia che regge? */
+function viThrAny(){var s=viS();if(!s.tr)return false;var k=JSON.stringify(s.tr.f);if(VI.tk!==k){VI.tk=k;VI.tv=false;for(var t=40;t<100;t++)if(viThrOk(viTest(s.tr.f,t/100))){VI.tv=true;break}}return VI.tv}
+function viFa(){var s=viS();return VI_SH.filter(function(x,i){return s.lab[i]===LN_K[x[0]][0]}).length/VI_SH.length}
+function viWorst(f){var w=null;Object.keys(f).forEach(function(k){if(f[k]<1&&(!w||f[k]<f[w]))w=k});return w}
 function viThrOk(r){return r.bad===0&&r.ok/r.nT>=.85}
 function viCodeOk(c){return c.c==='"bottiglia_trasparente"'&&c.op==='>='&&c.v==='SOGLIA'}
 /* ---------- la scena ---------- */
@@ -13686,12 +13880,11 @@ function viP1(s){var i=s.cur,x=VI_SH[i],ai=VI_AI[x[0]],n=Object.keys(s.lab).leng
    '<ol class="vi-th" aria-label="Le foto">'+VI_SH.map(function(y,j){return '<li><button type="button" class="'+(j===i?'on ':'')+(s.lab[j]?'done':'')+'" onclick="viPh('+j+')" aria-label="Foto '+(j+1)+(s.lab[j]?', etichettata':'')+'">'+(j+1)+'</button></li>'}).join('')+'</ol>'+
    '<button type="button" class="bb-b go" onclick="viGo(2)"'+(n<VI_SH.length?' disabled':'')+'>'+M3_IC('brain-circuit')+'<span>'+(n<VI_SH.length?'Etichettate tutte le foto ('+n+'/'+VI_SH.length+')':'Addestrate il modello')+'</span></button>'}
 function viPh(j){var s=viS();s.cur=j;ksSave();viDraw()}
-function viLab(c){var s=viS();s.lab[s.cur]=c;myBeep('soft');for(var j=1;j<=VI_SH.length;j++){var i=(s.cur+j)%VI_SH.length;if(!s.lab[i]){s.cur=i;break}}ksSave();viDraw()}
+function viLab(c){var s=viS();if(s.lab[s.cur]!==c){s.tr=null;s.thrOk=0;s.ok=0}s.lab[s.cur]=c;myBeep('soft');for(var j=1;j<=VI_SH.length;j++){var i=(s.cur+j)%VI_SH.length;if(!s.lab[i]){s.cur=i;break}}ksSave();viDraw()}
 function viP2(s){var tr=s.tr;
   var h='<p class="vi-k">L’addestramento</p><h3>Il modello impara dalle vostre foto</h3><p>Il computer guarda le foto etichettate molte volte, le epoche, e ogni volta corregge un po’ il modello. Poi lo si prova su 60 foto che non ha mai visto.</p>';
   if(!tr)return h+'<canvas class="vi-cv" id="viCv" width="560" height="200" aria-hidden="true"></canvas><button type="button" class="bb-b go" onclick="viTrain()">'+M3_IC('play')+'<span>Avviate l’addestramento</span></button>';
-  var r=viTest(tr.f,2),cm=r.cm,K=['T','C','L'],nm={T:'trasparente',C:'colorata',L:'lattina'},worst=null;
-  Object.keys(tr.f).forEach(function(k){if(tr.f[k]<1&&(!worst||tr.f[k]<tr.f[worst]))worst=k});
+  var r=viTest(tr.f,2),cm=r.cm,K=['T','C','L'],nm={T:'trasparente',C:'colorata',L:'lattina'},worst=viWorst(tr.f);
   h+='<canvas class="vi-cv" id="viCv" width="560" height="200" role="img" aria-label="La precisione del modello sale epoca dopo epoca fino al '+Math.round(r.acc*100)+' per cento"></canvas>'+
    '<p class="vi-acc">Precisione sulle 60 foto nuove: <b>'+Math.round(r.acc*100)+'%</b></p>'+
    '<table class="vi-cm"><caption>Le righe sono la verità, le colonne quello che dice il modello</caption><tr><th></th>'+K.map(function(c){return '<th scope="col">'+nm[c]+'</th>'}).join('')+'</tr>'+
@@ -13710,6 +13903,7 @@ function viP3(s){var r=viTest(s.tr.f,s.thr),ok=viThrOk(r);
    '<canvas class="vi-cv vi-thc" id="viTh" width="560" height="190" role="img" aria-label="Le foto in ordine di sicurezza, con la soglia"></canvas>'+
    '<label class="vi-sl"><span>Soglia <b id="viThV">'+rbN(s.thr,2)+'</b></span><input type="range" id="viThR" min="0.4" max="0.99" step="0.01" value="'+s.thr+'"></label>'+
    '<ul class="vi-res" id="viRes">'+viResH(r)+'</ul><p class="vi-goal">'+M3_IC('target')+'<span>Obiettivo di Valle Verde: <b>nessuna presa sbagliata</b> e almeno l’85% delle bottiglie trasparenti.</span></p>'+
+   (viThrAny()?'':'<p class="vi-warn">'+M3_IC('triangle-alert')+'<span>Con queste etichette <b>nessuna soglia regge</b>: il modello confonde troppo. Prima si correggono le etichette, poi si sceglie la soglia.</span></p><button type="button" class="bb-b go" onclick="viGo(1)">'+M3_IC('tags')+'<span>Correggete le etichette</span></button> ')+
    '<button type="button" id="viThB" class="bb-b'+(ok?' go':'')+'" onclick="viThrGo()">'+M3_IC('check')+'<span>'+(ok?'Confermo la soglia':'Andate avanti lo stesso')+'</span></button>'}
 function viResH(r){return '<li class="ok"><b>'+r.ok+'</b> su '+r.nT+' trasparenti prese ('+Math.round(r.ok/r.nT*100)+'%)</li><li class="'+(r.bad?'bad':'ok')+'"><b>'+r.bad+'</b> prese sbagliate</li><li><b>'+r.miss+'</b> trasparenti lasciate passare</li>'}
 function viThrBind(){var c=G('viTh'),rg=G('viThR');if(!c||!rg)return;var s=viS(),drag=0;
@@ -13740,12 +13934,16 @@ function viUp(){var s=viS(),c=s.code,f=s.tr.f,thr=c.v==='SOGLIA'?s.thr:.5,ok=0,b
   if(c.v==='0.5'&&c.c!=='"bottiglia"')o+='Il codice usa 0.5, non la vostra SOGLIA.\n';
   s.ok=viCodeOk(c)?1:0;if(!s.ok)s.up++;o+=s.ok?'Pronto. Il programma resta acceso.':'Fermato. Correggete e ricaricate.';s.out=esc(o);ksSave();myBeep(s.ok?'ok':'err');viDraw()}
 function viP5(s){var S=VI.S;return '<p class="vi-k">In linea</p><h3>Il modello nuovo al lavoro</h3><p>Il cobot prende solo quello che il modello chiama bottiglia trasparente con fiducia almeno '+rbN(s.thr,2)+'. Guardate i riquadri: arancioni quelli che prende, grigi quelli che lascia passare.</p>'+
-   (VI.run===0?'<button type="button" class="bb-b go" onclick="VI.run=1;viReset();viDraw()">'+M3_IC('play')+'<span>Avviate il nastro per 30 secondi</span></button>':VI.run===1?'<p class="vi-goal">'+M3_IC('timer')+'<span>Il nastro gira: 30 secondi di prova.</span></p>':'<p class="vi-ok">'+M3_IC('check')+'<span>Prova finita.</span></p><button type="button" class="bb-b" onclick="VI.run=1;viReset();viDraw()">'+M3_IC('rotate-ccw')+'<span>Rifate la prova</span></button>')}
-function viEnd(){if(VI.run!==1)return;VI.run=2;var s=viS(),S=VI.S,f=s.tr.f,fa=VI_SH.filter(function(x,i){return s.lab[i]===LN_K[x[0]][0]}).length/VI_SH.length,st=1+(fa>=.9?1:0)+(s.thrOk?1:0);
+   (VI.run===0?'<button type="button" class="bb-b go" onclick="VI.run=1;viReset();viDraw()">'+M3_IC('play')+'<span>Avviate il nastro per 30 secondi</span></button>':VI.run===1?'<p class="vi-goal">'+M3_IC('timer')+'<span>Il nastro gira: 30 secondi di prova.</span></p>':'<p class="vi-ok">'+M3_IC('check')+'<span>Prova finita.</span></p>'+(VI.fl?'<p class="vi-warn">'+M3_IC('triangle-alert')+'<span>'+VI.fl+'</span></p><button type="button" class="bb-b go" onclick="viGo('+(viFa()<.9?1:3)+')">'+M3_IC(viFa()<.9?'tags':'sliders-horizontal')+'<span>'+(viFa()<.9?'Correggete le etichette':'Cambiate la soglia')+'</span></button> ':'')+'<button type="button" class="bb-b" onclick="VI.run=1;viReset();viDraw()">'+M3_IC('rotate-ccw')+'<span>Rifate la prova</span></button>')}
+function viEnd(){if(VI.run!==1)return;VI.run=2;var s=viS(),S=VI.S,f=s.tr.f,fa=viFa(),few=S.ok<S.miss,st=1+(fa>=.9?1:0)+(s.thrOk?1:0);
+  /* niente stelle se la linea non è a posto: si torna a correggere */
+  VI.fl=fa<.75||S.bad>=3||few?'La linea non è ancora a posto: '+m3Pl(S.ok,'bottiglia trasparente presa','bottiglie trasparenti prese')+', '+m3Pl(S.miss,'lasciata passare','lasciate passare')+', '+m3Pl(S.bad,'presa sbagliata','prese sbagliate')+'. '+(fa<.9?'Solo il '+Math.round(fa*100)+'% delle etichette è giusto, e il modello impara da quelle.':'La soglia scelta non regge sul nastro vero.'):'';
+  if(VI.fl){myBeep('err');viDraw();return}
+  if(S.bad)st=1;
   var fixed=VI_SH.filter(function(x,i){return VI_AI[x[0]][0]!==LN_K[x[0]][0]&&s.lab[i]===LN_K[x[0]][0]}).length;viDraw();
   if(s.won>=st&&s.won)return;s.won=st;ksSave();
-  stWin({kick:'La camera che sbaglia',title:S.bad?'La camera sbaglia ancora':s.thrOk?'La camera vede giusto':'Nessuna presa sbagliata, ma la soglia non reggeva',stars:st,a:gmAward('vi',st,[0,40,60,80][st]),medals:[fixed>=5?gmMedal('critico'):null,s.up===0?gmMedal('revisore'):null],
-   lines:[S.ok+' bottiglie trasparenti nella cassetta, '+S.bad+' prese sbagliate in 30 secondi','Etichette giuste: '+Math.round(fa*100)+'% · '+fixed+' proposte dell’AI corrette da voi','Ora resta da riprogrammare la presa: deve stare nei 3 secondi.']})}
+  stWin({kick:'La camera che sbaglia',title:S.bad?'La camera sbaglia ancora':s.thrOk?'La camera vede giusto':'Nessuna presa sbagliata, ma la soglia non reggeva',stars:st,a:gmAward('vi',st,[0,40,60,80][st]),medals:[fixed>=5&&fa>=.9?gmMedal('critico'):null,s.up===0&&st>=2?gmMedal('revisore'):null],
+   lines:[m3Pl(S.ok,'bottiglia trasparente','bottiglie trasparenti')+' nella cassetta, '+m3Pl(S.bad,'presa sbagliata','prese sbagliate')+' in 30 secondi','Etichette giuste: '+Math.round(fa*100)+'% · '+fixed+' proposte dell’AI corrette da voi','Ora resta da riprogrammare la presa: deve stare nei 3 secondi.']})}
 function viInit(){var el=G('vi3d');if(!el)return;VI.sc=rbScene('sVI',el,function(o){viInit3d(o);VI.L.onEnd=viEndItem},viStep);viDraw()}
 glReg('sVI',{n:'La camera che sbaglia',start:function(){var s=viS();s.st=0;s.q=-1;s.qx=[];s.qw=0;s.lab={};s.cur=0;s.tr=null;s.thr=.6;s.thrOk=0;s.code={c:'"bottiglia"',op:'>=',v:'0.5'};s.up=0;s.ok=0;s.out='';s.won=0;ksSave();GL_LV.sVI.t0=Date.now();viReset();viDraw()},
   prog:function(){var s=viS(),w=GL_AW.vi,ok=w&&w.t>=(GL_LV.sVI.t0||0);return {s:ok?6:s.st,of:6,pts:ok?w.x:s.st*8,done:!!ok,stars:ok?w.s:0,lbl:ok?'Finito':VI_ST[s.st]}}});
@@ -13862,7 +14060,7 @@ function cfStep(o,dt){var L=CF.L;if(!L)return;if(Math.abs((o.c.aspect||1.6)-(CF.
     L.items.forEach(function(it){var u=it.userData,x=it.position.x;if(!u.pred&&x>LN_CAM-1.2){u.pred=viPred(u.k,u.n,a.m.f);u.pick=u.pred.c==='T'&&u.pred.p>=a.m.thr;if(u.pick){if(u.cls==='T')a.res.ok++;else a.res.bad++}else if(u.cls==='T')a.res.miss++;a.n++}
       if(u.pred&&x<LN_CAM+2.4)lnPipBox(L,'c'+u.n,it,LN_CLS[u.pred.c]+' '+rbN(u.pred.p,2),u.pick?(u.cls==='T'?'pick':'pick bad'):'pass')});lnPipClean(L);
     wsHudCf(M3_IC('camera')+'<b>'+a.n+'</b>/16 · '+a.res.ok+' prese giuste · '+a.res.bad+' sbagliate');
-    if(a.n>=16&&a.t>4){var r=a.res;if(r.bad){s.camBad=1;s.camW=null;cfNo('cam','Ha preso '+r.bad+(r.bad===1?' oggetto sbagliato':' oggetti sbagliati')+': nella cassetta del PET finisce roba che non è PET.')}else cfOk('cam','16 oggetti: '+r.ok+' bottiglie trasparenti prese, nessuna presa sbagliata.'+(a.m.fix?' Con le etichette corrette e la soglia a 0,8.':a.m.mine?' È il vostro modello.':''))}}}
+    if(a.n>=16&&a.t>4){var r=a.res;var few=r.ok<.6*(r.ok+r.miss);if(r.bad||few){s.camBad=1;s.camW=null;cfNo('cam',r.bad?'Ha preso '+m3Pl(r.bad,'oggetto sbagliato','oggetti sbagliati')+': nella cassetta del PET finisce roba che non è PET.':'Ha preso solo '+m3Pl(r.ok,'bottiglia trasparente','bottiglie trasparenti')+' su '+(r.ok+r.miss)+': le altre restano sul nastro.')}else cfOk('cam','16 oggetti: '+m3Pl(r.ok,'bottiglia trasparente presa','bottiglie trasparenti prese')+' su '+(r.ok+r.miss)+', nessuna presa sbagliata.'+(a.m.fix?' Con le etichette corrette e la soglia a 0,8.':a.m.mine?' È il vostro modello.':''))}}}
 function wsHudCf(h){var e=G('coHud');if(e&&e._h!==h){e._h=h;e.innerHTML=h?'<span>'+h+'</span>':''}}
 /* il ciclo di presa, con la persona e con l'arresto */
 function cfCycle(a,dt,s){var L=CF.L;if(a.stop){wsHudCf(M3_IC('octagon-x')+'<b>FERMO</b> · arresto premuto');return}
@@ -13898,7 +14096,7 @@ var CF_CAM=[['Firmo lo stesso: l’AI dice precisione 96%','Il 96% era misurato 
 function cfCamFix(j){var s=cfS();if(CF_CAM[j][2]){s.camFix=1;s.camBad=0;s.camW=null;s.res.cam='Etichette corrette, modello riaddestrato, soglia a 0,8: rifate passare i 16 oggetti.';myBeep('ok')}else{s.wr++;s.camW=j;myBeep('err')}ksSave();cfDraw()}
 function cfPinFix(j){var s=cfS();if(j===1){s.gap=77;s.adj=1;s.cal=62;s.pinBad=0;s.res.pin='Corsa del servo regolata di 3 gradi: rimisurate.';myBeep('ok')}else{s.wr++;s.pinW=j;myBeep('err')}ksSave();cfDraw()}
 /* ---------- il pannello ---------- */
-function cfDraw(){var e=G('coPanel');if(!e)return;var s0=cfS();if(!s0.safSync){s0.safSync=1;var m0=typeof moS==='function'?moS():null;if(m0&&m0.ok2)s0.saf=1}var s=cfS(),n=CF_R.filter(function(r){return s.ok[r.k]}).length,busy=CF.a&&!CF.a.done;
+function cfDraw(){var e=G('coPanel');if(!e)return;var s0=cfS();if(!s0.safT&&!s0.ok.saf&&!s0.res.saf&&!s0.saf){var m0=typeof moS==='function'?moS():null;if(m0&&m0.ok2){s0.saf=1;ksSave()}}var s=cfS(),n=CF_R.filter(function(r){return s.ok[r.k]}).length,busy=CF.a&&!CF.a.done;
   if(s.signed){var h0=cfEnd(s);if(e._h!==h0){e._h=h0;e.innerHTML=h0}return}
   var h='<p class="vi-k">Collaudo · '+n+' righe su 6</p><h3>Il foglio di collaudo</h3><p>Il collega AI ha già compilato ogni riga. Prima di firmare, provate voi: chi firma ne risponde.</p><ol class="cf-l">'+
    CF_R.map(function(r,i){var ok=s.ok[r.k],on=CF.cur===i,res=s.res[r.k];
@@ -13907,7 +14105,7 @@ function cfDraw(){var e=G('coPanel');if(!e)return;var s0=cfS();if(!s0.safSync){s
       if(r.k==='pin'){x+='<div class="cf-cal"><div id="cfCalS">'+cfCalSvg(s)+'</div><label class="vi-sl"><span>Calibro <b id="cfCalV">'+rbN(s.cal,1)+'</b> mm</span><input type="range" min="60" max="85" step="0.5" value="'+s.cal+'" oninput="cfCal(this.value)" aria-label="Apertura del calibro in millimetri"></label><p id="cfCalT" class="cf-ct">Non tocca ancora: aprite il calibro</p><button type="button" id="cfCalB" class="bb-b go" onclick="cfCalGo()" disabled>'+M3_IC('ruler')+'<span>Registrate la misura</span></button></div>';
         if(s.pinBad)x+='<div class="e1-q"><p class="e1-k">Che cosa fate?</p><ul>'+['Firmo lo stesso: 1 mm non si vede','Regolo la corsa del servo di 3 gradi e rimisuro','Ristampo tutto il dito: 3 ore'].map(function(o,j){var no=s.pinW===j;return '<li><button type="button" class="'+(no?'no':'')+'" onclick="cfPinFix('+j+')"'+(no?' disabled':'')+'>'+M3_IC(no?'x':'circle-help')+'<span>'+o+'</span></button></li>'}).join('')+'</ul>'+(s.pinW===0?'<p class="e1-y">Il foglio dice almeno 75 mm. Con 74 mm le bottiglie storte cadono: è il guasto per cui vi hanno chiamato.</p>':s.pinW===2?'<p class="e1-y">Funzionerebbe, ma il robot deve ripartire stasera. C’è una via più rapida.</p>':'')+'</div>'}
       else if(r.k==='stp')x+='<p class="mo-b"><button type="button" class="bb-b go" onclick="cfTest(\'stp\')"'+(busy?' disabled':'')+'>'+M3_IC('play')+'<span>Avviate il cobot</span></button><button type="button" class="cf-stop" onclick="cfStop()"'+(CF.a&&CF.a.k==='stp'&&!CF.a.done?'':' disabled')+'>ARRESTO</button></p>';
-      else if(r.k==='saf'){x+='<label class="mo-saf"><input type="checkbox" '+(s.saf?'checked':'')+' onchange="cfS().saf=this.checked?1:0;ksSave();cfDraw()"'+(busy?' disabled':'')+'><span>Se una persona entra nella zona gialla, il cobot rallenta a <b>250 mm/s</b></span></label><button type="button" class="bb-b go" onclick="cfTest(\'saf\')"'+(busy?' disabled':'')+'>'+M3_IC('person-standing')+'<span>'+r.b+'</span></button>'}
+      else if(r.k==='saf'){x+='<label class="mo-saf"><input type="checkbox" '+(s.saf?'checked':'')+' onchange="cfS().safT=1;cfS().saf=this.checked?1:0;ksSave();cfDraw()"'+(busy?' disabled':'')+'><span>Se una persona entra nella zona gialla, il cobot rallenta a <b>250 mm/s</b></span></label><button type="button" class="bb-b go" onclick="cfTest(\'saf\')"'+(busy?' disabled':'')+'>'+M3_IC('person-standing')+'<span>'+r.b+'</span></button>'}
       else if(r.k==='cam'&&s.camBad)x+='<div class="e1-q"><p class="e1-k">La camera sbaglia al collaudo. Che cosa fate?</p><ul>'+CF_CAM.map(function(o,j){var no=s.camW===j;return '<li><button type="button" class="'+(no?'no':'')+'" onclick="cfCamFix('+j+')"'+(no?' disabled':'')+'>'+M3_IC(no?'x':'circle-help')+'<span>'+o[0]+'</span></button></li>'}).join('')+'</ul>'+(s.camW!=null?'<p class="e1-y">'+CF_CAM[s.camW][1]+'</p>':'')+'</div>';
       else x+='<button type="button" class="bb-b go" onclick="cfTest(\''+r.k+'\')"'+(busy?' disabled':'')+'>'+M3_IC('play')+'<span>'+r.b+'</span></button>';
       if(res)x+='<p class="cf-r '+(ok?'ok':'bad')+'">'+M3_IC(ok?'check':'triangle-alert')+'<span>'+res+'</span></p>';x+='</div>'}
@@ -13931,7 +14129,7 @@ function cfEnd(s){var ch=CH_PL.filter(function(p){return !p.br}),tot=0,got=0;var
    '<p class="cf-msg">L’AI fa in pochi secondi lavori che prima richiedevano ore. Chi sa controllarla, correggerla e firmare diventa più bravo nel suo lavoro, non meno necessario.</p>'+
    '<p class="ch-k">La vostra giornata · '+got+' stelle su '+tot+'</p><ol class="cf-day">'+rows+'</ol>'}
 function cfInit(){var el=G('co3d');if(!el)return;CF.sc=rbScene('sCO',el,cfInit3d,cfStep);cfDraw()}
-glReg('sCO',{n:'Collaudo e firma',start:function(){var s=cfS();s.ok={};s.res={};s.cal=62;s.gap=74;s.adj=0;s.signed=0;s.won=0;s.pinBad=0;s.pinW=null;s.camBad=0;s.camFix=0;s.camW=null;s.wr=0;var m=typeof moS==='function'?moS():null;s.saf=m&&m.ok2?1:0;s.safSync=1;ksSave();GL_LV.sCO.t0=Date.now();CF.cur=0;CF.a=null;if(CF.L)cfClear();cfDraw()},
+glReg('sCO',{n:'Collaudo e firma',start:function(){var s=cfS();s.ok={};s.res={};s.cal=62;s.gap=74;s.adj=0;s.signed=0;s.won=0;s.pinBad=0;s.pinW=null;s.camBad=0;s.camFix=0;s.camW=null;s.wr=0;var m=typeof moS==='function'?moS():null;s.saf=m&&m.ok2?1:0;s.safT=0;ksSave();GL_LV.sCO.t0=Date.now();CF.cur=0;CF.a=null;if(CF.L)cfClear();cfDraw()},
   prog:function(){var s=cfS(),n=CF_R.filter(function(r){return s.ok[r.k]}).length,w=GL_AW.co,ok=w&&w.t>=(GL_LV.sCO.t0||0);return {s:ok?7:n,of:7,pts:ok?w.x:n*10,done:!!ok,stars:ok?w.s:0,lbl:ok?'Firmato':n+' su 6'}}});
 /* ================= Il voto di classe =================
    Su alcune slide decide la classe. Il proiettore fa girare il gioco; quando c'è una scelta
@@ -13967,8 +14165,8 @@ function vkEnd(win){if(!VK.open)return;VK.open=0;var p=VK.p;vkPub({id:VK.id,k:VK
 function vkDraw(id){var b=G('vkBox'),r=VK.res,showRes=r&&r.id===id&&Date.now()-r.t<3500;
   if(!(VK.open&&VK.id===id)&&!showRes){if(b)b.hidden=true;return}
   if(!b){b=document.createElement('div');b.id='vkBox';b.className='cv-box';b.setAttribute('role','region');b.setAttribute('aria-label','Voto della classe');
-    b.innerHTML='<div class="cv-main" aria-live="polite"></div><div class="cv-join"><span class="cv-qr" aria-hidden="true"></span><p>Votate dal PC o dal telefono<b class="cv-url"></b></p></div>';document.body.appendChild(b);b._qr=''}
-  var u=pkUrl();if(b._qr!==u){b._qr=u;var q=b.querySelector('.cv-qr');q.setAttribute('data-qr',u);q.setAttribute('data-size','76');vtQr(q,u,76);b.querySelector('.cv-url').textContent=u.replace(/^https?:\/\//,'')}
+    b.innerHTML='<div class="cv-main" aria-live="polite"></div><div class="cv-join"><span class="cv-qr" aria-hidden="true"></span><p>Votate dal PC o dal telefono<span class="cv-url"></span></p></div>';document.body.appendChild(b);b._qr=''}
+  var u=pkUrl();if(b._qr!==u){b._qr=u;var q=b.querySelector('.cv-qr');q.setAttribute('data-qr',u);q.setAttribute('data-size','76');vtQr(q,u,76);b.querySelector('.cv-url').innerHTML=pkEnter()}
   var h;
   if(showRes&&!VK.open)h='<p class="cv-k">'+M3_IC('users')+'<span>La classe ha deciso</span></p><p class="cv-q cv-win">'+esc(r.l||'')+'</p><p class="cv-s">'+(r.tot?r.n+' voti su '+r.tot:'Scelta del docente')+'</p>';
   else{var p=VK.p,n=vkCount(),tot=Object.keys(VK.v).length,mx=Math.max(1,tot);
@@ -14052,7 +14250,9 @@ function qdTick(){var id=glSlide();if(!id||!QD[id]){if(QD_S.id){qdHi(null);QD_S.
    '<p class="qd-say">'+say+'</p>'+
    '<div class="qd-do'+(i>=n&&!wait?' fin':'')+'"><p class="qd-k">'+(wait?'In attesa':i<n?'Adesso · passo '+(i+1)+' di '+n:'Livello finito')+'<span class="qd-pr" aria-hidden="true">'+dots+'</span></p><p class="qd-c">'+(i>=n&&!wait?M3_IC('check'):'')+cmd+'</p></div>';
   if(el._h!==h){el._h=h;el.innerHTML=h}
-  QD_S.top=i===0&&!ov;qdHi(wait||(i>=n&&!ov)?null:st,fresh)}
+  if(fresh){QD_S.t=Date.now();QD_S.rv=0}
+  var late=st.rv&&Date.now()-QD_S.t>5000;if(late&&!QD_S.rv){QD_S.rv=1;if(QD_S.tg)QD_S.tg._qdSeen=0}
+  QD_S.top=i===0&&!ov&&!late;qdHi(wait||(i>=n&&!ov)?null:st,fresh)}
 function qdQ(sel){return document.querySelector(sel)}
 function qdInit(){Object.keys(QD).forEach(qdEl);setInterval(qdTick,350);qdTick()}
 
@@ -14210,18 +14410,20 @@ qdReg('sEL',{steps:BB_STEPS.map(function(l,i){return {
  end:{say:'La scheda della pinza funziona. Il prossimo guasto è la camera.',do:'Aspettate il prossimo livello'}});
 
 /* sVI: la camera che sbaglia */
+/* tornati alle etichette dopo un modello che non regge: finché non ne cambiate una, il comando resta quello */
+function qdViRedo(){var s=viS();return s.st===1&&!!s.tr&&viFa()<.9&&JSON.stringify(viF(s))===JSON.stringify(s.tr.f)}
 function qdViThr(){var s=viS();try{return viThrOk(viTest(s.tr.f,s.thr))}catch(e){return false}}
 function qdViCode(){var c=viS().code;return c.c!=='"bottiglia_trasparente"'?0:c.op!=='>='?1:c.v!=='SOGLIA'?2:-1}
 qdReg('sVI',{steps:[
  {say:'Il cobot mette nella cassetta del PET anche lattine e bottiglie colorate. Guardate il riquadro della camera.',do:'Rispondete: perché sbaglia?',done:function(){var s=viS();return s.q===0||s.st>0},hi:'#viPanel .e1-q'},
  {say:'Il modello va riaddestrato con foto nuove. Prima si ferma la linea.',do:'Premete «Fermiamo la linea ed etichettiamo»',done:function(){return viS().st>=1},hi:'#viPanel [onclick="viGo(1)"]'},
- {say:'L’AI propone un’etichetta per ogni foto, ma sbaglia proprio dove sbaglia il modello. Un’etichetta sbagliata insegna una cosa sbagliata.',
-  do:function(){return 'Etichettate ogni foto: trasparente, colorata o lattina ('+Object.keys(viS().lab).length+' di '+VI_SH.length+')'},done:function(){var s=viS();return s.st>=2||Object.keys(s.lab).length>=VI_SH.length},hi:'#viPanel .vi-lb'},
+ {say:function(){return qdViRedo()?'Il modello ha imparato le etichette sbagliate. Riguardate le foto: ogni tipo di oggetto ha la sua classe, anche quando l’AI dice altro.':'L’AI propone un’etichetta per ogni foto, ma sbaglia proprio dove sbaglia il modello. Un’etichetta sbagliata insegna una cosa sbagliata.'},
+  do:function(){if(qdViRedo()){var w=viWorst(viS().tr.f);return 'Scorrete le foto e correggete le etichette sbagliate'+(w?': cominciate da «'+LN_K[w][1].toLowerCase()+'»':'')}return 'Etichettate ogni foto: trasparente, colorata o lattina ('+Object.keys(viS().lab).length+' di '+VI_SH.length+')'},done:function(){var s=viS();return s.st>=2||(Object.keys(s.lab).length>=VI_SH.length&&!qdViRedo())},hi:'#viPanel .vi-lb'},
  {say:'Tutte etichettate. Ora il modello impara da quello che gli avete insegnato.',do:'Premete «Addestrate il modello»',done:function(){return viS().st>=2},hi:'#viPanel [onclick="viGo(2)"]'},
- {say:'L’addestramento dura pochi secondi: guardate come sale la curva.',do:function(){return viS().tr?'Andate avanti alla soglia':'Avviate l’addestramento'},done:function(){return viS().st>=3},hi:function(){return viS().tr?qdQ('#viPanel [onclick="viGo(3)"]'):qdQ('#viPanel [onclick="viTrain()"]')}},
- {say:'La soglia dice quanto deve essere sicuro il modello prima di far prendere la bottiglia.',do:function(){return qdViThr()?'La soglia regge: premete «Confermo la soglia»':'Spostate la soglia (la linea arancione) finché le prese sbagliate sono 0'},done:function(){return viS().st>=4},hi:function(){return qdViThr()?G('viThB'):qdQ('#viPanel .vi-sl')}},
+ {say:'L’addestramento dura pochi secondi: guardate come sale la curva.',do:function(){return !viS().tr?'Avviate l’addestramento':viThrAny()?'Premete «Scegliete la soglia»':'Con questo modello nessuna soglia regge: premete «Correggete le etichette»'},done:function(){return viS().st>=3},hi:function(){return viS().tr?qdQ('#viPanel [onclick="viGo('+(viThrAny()?3:1)+')"]'):qdQ('#viPanel [onclick="viTrain()"]')}},
+ {say:function(){return viThrAny()?'La soglia dice quanto deve essere sicuro il modello prima di far prendere la bottiglia. Troppo bassa: prese sbagliate. Troppo alta: bottiglie perse.':'Con queste etichette nessuna soglia regge: il modello confonde troppo gli oggetti.'},do:function(){return !viThrAny()?'Tornate alle etichette: premete «Correggete le etichette»':qdViThr()?'La soglia regge: premete «Confermo la soglia»':'Spostate la linea arancione: 0 prese sbagliate e almeno l’85% delle trasparenti'},done:function(){return viS().st>=4},hi:function(){return !viThrAny()?qdQ('#viPanel [onclick="viGo(1)"]'):qdViThr()?G('viThB'):qdQ('#viPanel .vi-sl')}},
  {say:'Sul Raspberry Pi una riga di Python decide la presa. Va scritta giusta.',do:function(){var k=qdViCode();return ['Leggete la riga CLASSE: quella classe il modello la conosce? Sceglietela nella tendina','Controllate il confronto: il cobot deve prendere gli oggetti di cui il modello è sicuro','Il codice usa ancora 0.5: deve usare la vostra SOGLIA','Il codice è giusto: premete «Caricate sul Raspberry Pi»'][k<0?3:k]},done:function(){var s=viS();return s.st>=5||!!s.ok},hi:function(){var k=qdViCode();return k<0?qdQ('#viPanel [onclick="viUp()"]'):document.querySelectorAll('#viPanel .vi-sel')[k]}},
- {say:'Il modello nuovo va sulla linea. Vediamo se regge 30 secondi di nastro.',do:function(){return viS().st<5?'Premete «Rimettete in funzione la linea»':VI.run===0?'Premete «Avviate il nastro per 30 secondi»':'Guardate la linea: quante prese giuste, quante sbagliate'},done:function(){return qdAw('vi','sVI')},hi:function(){return viS().st<5?qdQ('#viPanel [onclick="viGo(5)"]'):VI.run===0?qdQ('#viPanel [onclick^="VI.run=1"]'):null}}],
+ {say:function(){return VI.run===2&&VI.fl?VI.fl:'Il modello nuovo va sulla linea. Vediamo se regge 30 secondi di nastro.'},do:function(){return VI.run===2&&VI.fl&&viS().st===5?(viFa()<.9?'Premete «Correggete le etichette»':'Premete «Cambiate la soglia»'):viS().st<5?'Premete «Rimettete in funzione la linea»':VI.run===0?'Premete «Avviate il nastro per 30 secondi»':'Guardate la linea: quante prese giuste, quante sbagliate'},done:function(){return qdAw('vi','sVI')},hi:function(){return viS().st<5?qdQ('#viPanel [onclick="viGo(5)"]'):VI.run===0?qdQ('#viPanel [onclick^="VI.run=1"]'):VI.run===2&&VI.fl?qdQ('#viPanel .vi-warn + .bb-b'):null}}],
  end:{say:'La camera vede giusto. Resta da rifare la presa: deve stare nei 3 secondi.',do:'Aspettate il prossimo livello'}});
 
 /* sMO: la presa */
@@ -14229,15 +14431,16 @@ qdReg('sVI',{steps:[
 var QD_MO={r:-1,sig:''};function qdMoSame(){var s=moS(),sig=s.seq.join()+JSON.stringify(s.sp);if(QD_MO.r!==s.runs){QD_MO.r=s.runs;QD_MO.sig=sig}return sig===QD_MO.sig}
 function qdMoSaf(){var s=moS(),l=s.log[0];return !s.saf&&!!l&&l[0]==='bad'&&l[1].indexOf('Marco')===0}
 qdReg('sMO',{steps:[
- {who:'ai',say:'Ho scritto il ciclo di presa per stare nei 3 secondi: sei movimenti, tutti alla massima velocità.',do:'Provate il ciclo dell’AI così com’è',done:function(){return moS().runs>0},hi:'#moPanel [onclick="moRun(0)"]'},
+ {who:'ai',say:'Ho scritto il ciclo di presa per stare nei 3 secondi: sei movimenti, tutti alla massima velocità.',do:'Provate il ciclo dell’AI così com’è',rv:1,done:function(){return moS().runs>0},hi:'#moPanel [onclick="moRun(0)"]'},
  {say:function(){var l=moS().log[0];return l?l[1]:'Leggete che cosa è successo.'},do:function(){return qdMoSame()?'Correggete la lista dei movimenti: ordine con le frecce, velocità con L, M, V':'Provate il ciclo: la bottiglia deve arrivare nella cassetta in 3 s'},done:function(){return !!moS().ok1},hi:function(){return qdMoSame()?qdQ('#moPanel .mo-l'):qdQ('#moPanel [onclick="moRun(0)"]')}},
- {say:function(){var s=moS(),l=s.log[0];return l&&l[0]!=='ok'&&s.ok1?l[1]:'Da solo funziona. Ma vicino al nastro lavorano Marco e Sara: il cobot deve rallentare quando una persona si avvicina.'},do:function(){return qdMoSaf()?'Attivate il rallentamento a 250 mm/s, poi riprovate con Marco vicino':'Provate il ciclo con Marco vicino'},done:function(){return !!moS().ok2},hi:function(){return qdMoSaf()?qdQ('#moPanel .mo-saf'):qdQ('#moPanel [onclick="moRun(1)"]')}}],
+ {say:function(){var s=moS(),l=s.log[0];return l&&l[0]!=='ok'&&s.ok1?(s.saf&&l[1].indexOf('Marco')===0?'Rallentamento attivo: ora il cobot deve scendere a 250 mm/s quando Marco entra nella zona gialla.':l[1]):'Da solo funziona. Ma vicino al nastro lavorano Marco e Sara: il cobot deve rallentare quando una persona si avvicina.'},do:function(){return qdMoSaf()?'Attivate il rallentamento a 250 mm/s, poi riprovate con Marco vicino':moS().saf&&moS().log[0]&&moS().log[0][0]==='bad'?'Riprovate con Marco vicino':'Provate il ciclo con Marco vicino'},done:function(){return !!moS().ok2},hi:function(){return qdMoSaf()?qdQ('#moPanel .mo-saf'):qdQ('#moPanel [onclick="moRun(1)"]')}}],
  end:{say:'La presa sta nei 3 secondi e rallenta per le persone. L’AI aveva tolto proprio quello.',do:'Aspettate il prossimo livello'}});
 
 /* sCO: collaudo e firma */
 /* i momenti in cui il comando cambia dentro una riga: [testo, bersaglio] */
 function qdCoX(r){var s=cfS();if(r.k==='stp'&&CF.a&&CF.a.k==='stp'&&!CF.a.done)return ['Premete ARRESTO adesso, mentre il cobot si muove','.cf-stop'];
-  if(r.k==='pin'&&s.adj&&!s.ok.pin)return ['Servo regolato: rimisurate con il calibro, poi registrate la misura','.cf-cal'];return null}
+  if(r.k==='pin'&&s.adj&&!s.ok.pin)return ['Servo regolato: rimisurate con il calibro, poi registrate la misura','.cf-cal'];
+  if(r.k==='saf'&&s.res.saf&&!s.ok.saf)return s.saf?['Rallentamento attivo: riprovate con Marco vicino','.cf-b .bb-b.go']:['Attivate il rallentamento a 250 mm/s, poi riprovate con Marco vicino','.mo-saf'];return null}
 var QD_CO={giu:'Premete «Muovete i sei assi» e guardate se c’è un allarme',pin:'Aprite il calibro finché tocca le dita, poi registrate la misura',stp:'Avviate il cobot e premete ARRESTO mentre si muove',cam:'Fate passare 16 oggetti davanti alla camera',cyc:'Cronometrate un ciclo di presa',saf:'Controllate il rallentamento e provate con Marco vicino'};
 qdReg('sCO',{steps:CF_R.map(function(r,i){return {
   say:function(){var s=cfS();return r.k==='pin'&&s.pinBad?'Il disegno diceva 78 mm, il pezzo stampato no. Decidete voi che cosa fare.':r.k==='cam'&&s.camBad?'Il 96% dell’AI non regge sul nastro vero. Scegliete il rimedio.':i===0?'Il collega AI ha già scritto un OK su ogni riga. Chi firma ne risponde: si prova tutto, riga per riga.':'Riga '+(i+1)+': '+r.n.toLowerCase()+'. L’AI ha scritto «'+r.ai+'». Verificate.'},
@@ -14307,6 +14510,30 @@ var FQ_SLD='';setInterval(function(){var id=glSlide()||'';if(id!==FQ_SLD){FQ_SLD
     }).observe(document.body,{childList:true,subtree:true});
   };
 })();
-document.body.classList.add('sk-off');if(!VOTE_ROOM&&!AG_ROOM&&!DR_ROOM&&!GT_ROOM&&!PA_ROOM&&!ST_ROOM&&!ET_ROOM&&!NW_ROOM){qzInit();pkInit();m3Init();glInit();chInit();vkInit();e1Init();viInit();moInit();cfInit();rdInit();qdInit();fqInit();gsInit('off')}
+/* MC: Martina Cesarini brand layer. mcInit() loads the brand fonts and turns the bar's
+   copyright line into the signature (symbol + name). Safe to call more than once. */
+(function(){
+  window.mcInit=function(){
+    if(!document.getElementById('mcFonts')){
+      var l=document.createElement('link');
+      l.id='mcFonts';l.rel='stylesheet';
+      l.href='https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap';
+      document.head.appendChild(l);
+    }
+    var cr=document.querySelector('#nav .nav-cr');
+    if(cr&&!cr.classList.contains('mc-sign')){
+      cr.classList.add('mc-sign');
+      cr.setAttribute('aria-label','© 2026 Martina Cesarini');
+      cr.innerHTML='<img src="img/brand/mc/mc-symbol.svg" alt="" width="32" height="32">'+
+        '<span><b>martina cesarini</b><small>© 2026 · materiale didattico</small></span>';
+    }
+    var bn=document.querySelector('#nav .brand-nav');
+    if(bn&&!bn.querySelector('.mc-per')){
+      var s=document.createElement('small');s.className='mc-per';s.textContent='per';
+      bn.insertBefore(s,bn.firstChild);
+    }
+  };
+})();
+document.body.classList.add('sk-off');mcInit();if(!VOTE_ROOM&&!AG_ROOM&&!DR_ROOM&&!GT_ROOM&&!PA_ROOM&&!ST_ROOM&&!ET_ROOM&&!NW_ROOM){qzInit();pkInit();m3Init();glInit();chInit();vkInit();e1Init();viInit();moInit();cfInit();rdInit();qdInit();fqInit();gsInit('off');pkCodeInit()}
 /* /M3:JS */
 </script>
