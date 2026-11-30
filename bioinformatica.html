@@ -3821,6 +3821,12 @@ body.gs .gs-play .b2-toast,body.gs .gs-play .lp-toast{z-index:7}
 .gl-jc{display:block;font:600 .95rem/1.2 var(--ff-body)}
 .gl-jc b{display:inline-block;margin-left:.3em;padding:.1em .4em;border-radius:5px;background:#16304F;color:#fff;
   font:700 clamp(1.2rem,2.3vw,1.9rem)/1.1 ui-monospace,Consolas,monospace;letter-spacing:.1em}
+/* il codice dell'aula nella barra in basso */
+.b2-navcode{flex:none;display:inline-flex;align-items:center;gap:.4em;white-space:nowrap;
+  font:600 .76rem/1 var(--ff-body);color:rgba(244,242,236,.62)}
+.b2-navcode b{padding:.18em .45em;border-radius:5px;background:rgba(244,242,236,.12);
+  color:#fff;font:700 .92rem/1 ui-monospace,Consolas,monospace;letter-spacing:.09em}
+@media (max-width:820px){.b2-navcode{display:none}}
 
 /* GS: game shell. Layout shared by both decks + two themes (gs-off workshop, gs-lab lab).
    Sprites: Kenney UI Pack, UI Pack Sci-Fi, Toon Characters (CC0), in img/game/. */
@@ -7237,7 +7243,7 @@ function pkPanel(){var o=G('clOv');if(!o){o=document.createElement('div');o.id='
   o.innerHTML='<div class="cl-card"><button class="cl-x" onclick="G(\'clOv\').classList.remove(\'on\')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>'+
    '<p class="cl-k">I PC dei ragazzi</p><h3>Aprite questo indirizzo sui PC</h3>'+
    '<div class="cl-grid"><div><p class="cl-url">'+PK_SHORT+'</p>'+'<p class="cl-code">Codice <b>'+vtRoom()+'</b></p>'+
-   '<p class="cl-p">Ognuno scrive il suo nome. Poi il PC <b>segue la vostra slide</b>: quando andate avanti voi, vanno avanti anche loro. Nelle pagine libere possono muoversi da soli.</p>'+
+   '<p class="cl-p">Ognuno scrive il suo nome, o un soprannome se preferisce. Poi il PC <b>segue la vostra slide</b>: quando andate avanti voi, vanno avanti anche loro. Nelle pagine libere possono muoversi da soli.</p>'+
    '<p class="cl-n" id="clN">'+(vtOn()?'…':'Collegamento non disponibile')+'</p></div><div class="cl-qr" id="clQr"></div></div>'+
    '<div class="cl-pg"><p><b>Questa pagina</b> · '+pkIdx()+' · '+tt(sl)+'</p><button class="btn'+(free?' ghost':'')+'" onclick="pkFree(\''+sl.id+'\')">'+(free?'Blocca questa pagina':'Rendi libera questa pagina')+'</button></div>'+
    '<p class="cl-l">Pagine libere: '+(PK.u.length?PK.u.map(function(id){var s=G(id);if(!s)return '';return '<span>'+(pkSlides().indexOf(s)+1)+' · '+tt(s)+'<button onclick="pkFree(\''+id+'\')" aria-label="Blocca"><svg class="ic"><use href="#i-x"/></svg></button></span>'}).join(''):'nessuna')+'</p></div>';
@@ -7247,8 +7253,8 @@ function pkPanel(){var o=G('clOv');if(!o){o=document.createElement('div');o.id='
 function pkFree(id){var i=PK.u.indexOf(id);if(i>=0)PK.u.splice(i,1);else PK.u.push(id);try{localStorage.setItem('pkFree',JSON.stringify(PK.u))}catch(e){}PK.k='';pkPublish();pkPanel()}
 /* PC del ragazzo */
 function pkName(){var o=document.createElement('div');o.id='clNm';o.className='cl-ov on';
-  o.innerHTML='<form class="cl-card cl-nm" onsubmit="return pkNameOk()"><p class="cl-k">Classe '+PK_ROOM+'</p><h3>Come ti chiami?</h3><p class="cl-p">Nome e iniziale del cognome. Il tuo nome comparirà sul proiettore accanto ai risultati.</p>'+
-   '<input id="clIn" maxlength="24" autocomplete="off" placeholder="Es. Giulia R."><p class="cl-err" id="clErr"></p><button class="btn">Entra</button></form>';
+  o.innerHTML='<form class="cl-card cl-nm" onsubmit="return pkNameOk()"><p class="cl-k">Classe '+PK_ROOM+'</p><h3>Come ti chiamiamo?</h3><p class="cl-p">Il tuo nome, o un soprannome se preferisci: comparirà sul proiettore accanto ai risultati.</p>'+
+   '<input id="clIn" maxlength="24" autocomplete="off" placeholder="Es. Giulia R. oppure Giuly"><p class="cl-err" id="clErr"></p><button class="btn">Entra</button></form>';
   document.body.appendChild(o);setTimeout(function(){var i=G('clIn');if(i)i.focus()},100)}
 function pkNameOk(){var v=nmClean(G('clIn').value);
   if(v.length<2){G('clErr').textContent='Scrivi almeno due lettere.';return false}
@@ -8766,6 +8772,24 @@ function lecDraw(id){var L=LEC[id],e=G(id+'b'),i=L.i,f=L.fx[i]||['',''];
   };
 })();
 
+/* Il codice dell'aula nella barra in basso: chi entra in ritardo lo legge senza
+   che la docente debba riaprire il pannello. Sta fuori dalla regione condivisa
+   con il modulo 3: qui la barra la tocco solo io. */
+function b2NavCode(){
+  if(typeof PK_ROOM!=='undefined'&&PK_ROOM)return;      /* sul PC dello studente no */
+  if(typeof vtOn!=='function'||!vtOn())return;          /* senza collegamento non serve */
+  var nav=G('nav');if(!nav)return;
+  var e=G('b2Code');
+  if(!e){e=document.createElement('span');e.id='b2Code';e.className='b2-navcode';
+    var cr=nav.querySelector('.nav-cr');
+    if(cr)nav.insertBefore(e,cr);else nav.appendChild(e)}
+  var r=(typeof vtRoom==='function')?vtRoom():'';
+  if(!r){e.hidden=true;return}
+  e.hidden=false;
+  var h='Codice <b>'+r+'</b>';
+  if(e._h!==h){e.innerHTML=h;e._h=h}
+}
+
 /* ================= Livello 2 · Il bersaglio dei farmaci: chiave e serratura, in 3D =================
    Passo 1: si calano le quattro molecole nella tasca (stesse forme della lezione). Passo 2: prima si prevede, poi si prova; il collega AI stima e a volte sbaglia. */
 GM_MD.chiave=['Occhio da progettista','Quattro previsioni giuste su quattro, anche contro il collega AI.','key-round'];
@@ -9607,6 +9631,6 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
  stars:function(L){var sm=L.v.smart||9;return sm<=3?3:sm<=5?2:1},
  medal:function(L){return (L.v.smart||9)<=3?['forbice']:[]}};
 
-if(!VOTE_ROOM&&!AG_ROOM&&!DR_ROOM&&!GT_ROOM&&!PA_ROOM&&!ST_ROOM&&!ET_ROOM&&!NW_ROOM){document.body.classList.add('sk-lab');glInit();gmInit();lpInit();lecInit();try{b2Lv(TG_L)}catch(e){console.error(e)}try{b2Lv(CV_L)}catch(e){console.error(e)}try{b2Lv(MP_L)}catch(e){console.error(e)}try{b2Lv(PL_L)}catch(e){console.error(e)}try{b2Lv(LB_L)}catch(e){console.error(e)}try{b2Lv(AT_L)}catch(e){console.error(e)}try{b2Lv(AFG_L)}catch(e){console.error(e)}try{b2Lv(RX_L)}catch(e){console.error(e)}gsInit('lab');}
+if(!VOTE_ROOM&&!AG_ROOM&&!DR_ROOM&&!GT_ROOM&&!PA_ROOM&&!ST_ROOM&&!ET_ROOM&&!NW_ROOM){document.body.classList.add('sk-lab');glInit();gmInit();lpInit();lecInit();try{b2Lv(TG_L)}catch(e){console.error(e)}try{b2Lv(CV_L)}catch(e){console.error(e)}try{b2Lv(MP_L)}catch(e){console.error(e)}try{b2Lv(PL_L)}catch(e){console.error(e)}try{b2Lv(LB_L)}catch(e){console.error(e)}try{b2Lv(AT_L)}catch(e){console.error(e)}try{b2Lv(AFG_L)}catch(e){console.error(e)}try{b2Lv(RX_L)}catch(e){console.error(e)}gsInit('lab');b2NavCode();setInterval(b2NavCode,2000);}
 /* /B2:JS */
 </script>
