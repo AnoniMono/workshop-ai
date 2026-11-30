@@ -5450,6 +5450,26 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
   html body #nav .brand-nav i{display:none}
   html body #nav .brand-nav img{height:14px!important}
 }
+/* ================= END SLIDE: the cover's twin, the same programme now done ================= */
+.mc-end .mc-h{font-size:clamp(4.5rem,min(12vw,22vh),12rem)!important;letter-spacing:-.05em!important;line-height:.95!important}
+.mc-end .mc-term li.ok::before{content:'\2713\00a0 ';color:#4ADE80}
+/* the class's words (filled by gzDraw), inside the terminal */
+.mc-end .gz-words{margin:0!important;padding:12px 20px 18px;border-top:1px solid rgba(250,248,252,.1);display:flex;flex-wrap:wrap;gap:4px 18px;font:500 1rem/1.5 var(--mc-mono)!important}
+.mc-end .gz-words:empty{display:none}
+.mc-end .gz-words span{flex-basis:100%;font:500 .78rem/1.6 var(--mc-mono)!important;color:#9C93B3!important}
+.mc-end .gz-words b{font:700 clamp(.95rem,1.2vw,1.2rem)/1.5 var(--mc-mono)!important;font-style:normal!important;color:#fff!important}
+.mc-end .gz-words b::before{content:'> ';color:var(--mc-or)}
+@media (max-width:1000px){.mc-end .mc-h{font-size:clamp(3.6rem,15vw,6.5rem)!important}}
+/* phone: the words make the terminal taller, so the signature and the partners share one row */
+@media (max-width:600px){
+  .mc-end .mc-foot{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important}
+  .mc-end .mc-lock{gap:10px;font-size:.95rem}
+  .mc-end .mc-lock img{width:36px}
+  .mc-end .mc-ente{gap:10px}
+  .mc-end .mc-ente small{display:none}
+  .mc-end .mc-ente img{height:26px!important}
+  .mc-end .mc-term li{padding:0;line-height:1.75}
+}
 /* /MC */
 /* /M3:CSS */
 </style>
@@ -5671,6 +5691,22 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
   <header class="ux-hd"><div><p class="ux-kick">Epilogo</p><h2 class="fz-h2">Dopo Valle Verde: cinque aziende dove l’AI lavora già</h2></div><div class="gm-slot"></div></header>
   <div class="wr"><nav aria-label="Le tappe del giro"><ol class="wr-route" id="wrTabs"></ol></nav><div class="wr-stage" id="wrBody" aria-live="polite"></div></div>
 </section>
+<section class="slide mc-cover mc-end" data-section="Fine" id="sEND">
+  <header class="mc-top"><p class="mc-tag">&lt;modulo 03 /&gt; · fine</p><p class="mc-where">Siena · workshop di 3 ore</p></header>
+  <div class="mc-main">
+    <h2 class="mc-h">Grazie<span class="mc-cur" aria-hidden="true"></span></h2>
+    <p class="mc-lead">Per le domande, i disegni, i voti e le idee di oggi. Continuate a essere curiosi: l’AI la usa meglio chi la capisce.</p>
+  </div>
+  <figure class="mc-term" aria-label="Il programma del modulo, completato">
+    <div class="mc-term-bar" aria-hidden="true"><i></i><i></i><i></i><span>modulo-03 · completato</span></div>
+    <ol><li class="ok">la chiamata</li><li class="ok">la diagnosi</li><li class="ok">i giunti</li><li class="ok">la pinza nuova</li><li class="ok">la scheda della pinza</li><li class="ok">la camera che sbaglia</li><li class="ok">la presa</li><li class="ok">collaudo e firma</li><li class="ok">dove lavora già l’AI</li></ol>
+    <p class="gz-words" id="gzWords"></p>
+  </figure>
+  <footer class="mc-foot">
+    <span class="mc-lock"><img src="img/brand/mc/mc-symbol-white.svg" alt="" width="52" height="52">martina cesarini</span>
+    <span class="mc-ente"><small>per</small><img src="img/brand/fondazione-vita-white.png" alt="Fondazione VITA"><img src="img/brand/fondazione-saihub-white.png" alt="Fondazione SAIHUB"></span>
+  </footer>
+</section>
 <!-- /M3:SLIDES2 -->
 <!-- GRAZIE: la chiusura (anche i telefoni dicono grazie) -->
 </div><!-- /deck -->
@@ -5687,7 +5723,7 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
   <span id="section-label"></span>
   <span class="nav-cr">© 2026 Martina Cesarini</span>
   <span class="brand-nav"><img src="img/brand/fondazione-vita-white.png" alt="Fondazione VITA"><i></i><img class="bn-s" src="img/brand/fondazione-saihub-wordmark-white.png" alt="Fondazione SAIHUB"></span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
   <button class="hide-sm" onclick="toggleFs()" title="Schermo intero" aria-label="Schermo intero"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 
@@ -8408,7 +8444,7 @@ function pkName(){var o=document.createElement('div');o.id='clNm';o.className='c
   document.body.appendChild(o);setTimeout(function(){var i=G('clIn');if(i)i.focus()},100)}
 function pkNameOk(){var v=nmClean(G('clIn').value);
   if(v.length<2){G('clErr').textContent='Scrivi almeno due lettere.';return false}
-  if(bwBad(v)){G('clErr').textContent='Questo nome non va bene: scrivi il tuo nome vero.';return false}
+  if(bwBad(v)){G('clErr').textContent='Questo nome non va bene: scegline un altro.';return false}
   try{localStorage.setItem('wsName',v)}catch(e){}nmRoster(PK_ROOM);G('clNm').remove();pkBadge();return false}
 function pkBadge(){var b=G('pkBadge');if(!b){b=document.createElement('p');b.id='pkBadge';b.className='cl-badge';document.body.appendChild(b)}
   var sl=pkSlides()[pkIdx()-1],free=PK.s&&sl&&PK.u.indexOf(sl.id)>=0;
