@@ -5687,7 +5687,7 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
   <span id="section-label"></span>
   <span class="nav-cr">© 2026 Martina Cesarini</span>
   <span class="brand-nav"><img src="img/brand/fondazione-vita-white.png" alt="Fondazione VITA"><i></i><img class="bn-s" src="img/brand/fondazione-saihub-wordmark-white.png" alt="Fondazione SAIHUB"></span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
   <button class="hide-sm" onclick="toggleFs()" title="Schermo intero" aria-label="Schermo intero"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 
@@ -8393,7 +8393,7 @@ function pkPanel(){var o=G('clOv');if(!o){o=document.createElement('div');o.id='
   o.innerHTML='<div class="cl-card"><button class="cl-x" onclick="G(\'clOv\').classList.remove(\'on\')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>'+
    '<p class="cl-k">I PC dei ragazzi</p><h3>Aprite questo indirizzo sui PC</h3>'+
    '<div class="cl-grid"><div><p class="cl-url">'+PK_SHORT+'</p>'+'<p class="cl-code">Codice <b>'+vtRoom()+'</b></p>'+
-   '<p class="cl-p">Ognuno sceglie un soprannome. Poi il PC <b>segue la vostra slide</b>: quando andate avanti voi, vanno avanti anche loro. Nelle pagine libere possono muoversi da soli.</p>'+
+   '<p class="cl-p">Ognuno scrive il suo nome, o un soprannome se preferisce. Poi il PC <b>segue la vostra slide</b>: quando andate avanti voi, vanno avanti anche loro. Nelle pagine libere possono muoversi da soli.</p>'+
    '<p class="cl-n" id="clN">'+(vtOn()?'…':'Collegamento non disponibile')+'</p></div><div class="cl-qr" id="clQr" data-qr="'+pkUrl()+'" data-size="220"></div></div>'+
    '<div class="cl-pg"><p><b>Questa pagina</b> · '+pkIdx()+' · '+tt(sl)+'</p><button class="btn'+(free?' ghost':'')+'" onclick="pkFree(\''+sl.id+'\')">'+(free?'Blocca questa pagina':'Rendi libera questa pagina')+'</button></div>'+
    '<p class="cl-l">Pagine libere: '+(PK.u.length?PK.u.map(function(id){var s=G(id);if(!s)return '';return '<span>'+(pkSlides().indexOf(s)+1)+' · '+tt(s)+'<button onclick="pkFree(\''+id+'\')" aria-label="Blocca"><svg class="ic"><use href="#i-x"/></svg></button></span>'}).join(''):'nessuna')+'</p></div>';
@@ -8403,12 +8403,12 @@ function pkPanel(){var o=G('clOv');if(!o){o=document.createElement('div');o.id='
 function pkFree(id){var i=PK.u.indexOf(id);if(i>=0)PK.u.splice(i,1);else PK.u.push(id);try{localStorage.setItem('pkFree5',JSON.stringify(PK.u))}catch(e){}PK.k='';pkPublish();pkPanel()}
 /* PC del ragazzo */
 function pkName(){var o=document.createElement('div');o.id='clNm';o.className='cl-ov on';
-  o.innerHTML='<form class="cl-card cl-nm" onsubmit="return pkNameOk()"><p class="cl-k">Classe '+PK_ROOM+'</p><h3>Il tuo nome d’officina</h3><p class="cl-p">Scegli un soprannome: comparirà nella classifica sul proiettore. Non scrivere nome e cognome.</p>'+
-   '<input id="clIn" maxlength="24" autocomplete="off" placeholder="Es. Volt23"><p class="cl-err" id="clErr"></p><button class="btn">Entra</button></form>';
+  o.innerHTML='<form class="cl-card cl-nm" onsubmit="return pkNameOk()"><p class="cl-k">Classe '+PK_ROOM+'</p><h3>Come ti chiamiamo?</h3><p class="cl-p">Il tuo nome, o un soprannome se preferisci: comparirà sul proiettore accanto ai risultati.</p>'+
+   '<input id="clIn" maxlength="24" autocomplete="off" placeholder="Es. Giulia R. oppure Giuly"><p class="cl-err" id="clErr"></p><button class="btn">Entra</button></form>';
   document.body.appendChild(o);setTimeout(function(){var i=G('clIn');if(i)i.focus()},100)}
 function pkNameOk(){var v=nmClean(G('clIn').value);
   if(v.length<2){G('clErr').textContent='Scrivi almeno due lettere.';return false}
-  if(bwBad(v)){G('clErr').textContent='Questo soprannome non va bene: scegline un altro.';return false}
+  if(bwBad(v)){G('clErr').textContent='Questo nome non va bene: scrivi il tuo nome vero.';return false}
   try{localStorage.setItem('wsName',v)}catch(e){}nmRoster(PK_ROOM);G('clNm').remove();pkBadge();return false}
 function pkBadge(){var b=G('pkBadge');if(!b){b=document.createElement('p');b.id='pkBadge';b.className='cl-badge';document.body.appendChild(b)}
   var sl=pkSlides()[pkIdx()-1],free=PK.s&&sl&&PK.u.indexOf(sl.id)>=0;
