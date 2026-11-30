@@ -124,4 +124,24 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
   html body #nav .brand-nav i{display:none}
   html body #nav .brand-nav img{height:14px!important}
 }
+/* ================= END SLIDE: the cover's twin, the same programme now done ================= */
+.mc-end .mc-h{font-size:clamp(4.5rem,min(12vw,22vh),12rem)!important;letter-spacing:-.05em!important;line-height:.95!important}
+.mc-end .mc-term li.ok::before{content:'\2713\00a0 ';color:#4ADE80}
+/* the class's words (filled by gzDraw), inside the terminal */
+.mc-end .gz-words{margin:0!important;padding:12px 20px 18px;border-top:1px solid rgba(250,248,252,.1);display:flex;flex-wrap:wrap;gap:4px 18px;font:500 1rem/1.5 var(--mc-mono)!important}
+.mc-end .gz-words:empty{display:none}
+.mc-end .gz-words span{flex-basis:100%;font:500 .78rem/1.6 var(--mc-mono)!important;color:#9C93B3!important}
+.mc-end .gz-words b{font:700 clamp(.95rem,1.2vw,1.2rem)/1.5 var(--mc-mono)!important;font-style:normal!important;color:#fff!important}
+.mc-end .gz-words b::before{content:'> ';color:var(--mc-or)}
+@media (max-width:1000px){.mc-end .mc-h{font-size:clamp(3.6rem,15vw,6.5rem)!important}}
+/* phone: the words make the terminal taller, so the signature and the partners share one row */
+@media (max-width:600px){
+  .mc-end .mc-foot{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:12px!important}
+  .mc-end .mc-lock{gap:10px;font-size:.95rem}
+  .mc-end .mc-lock img{width:36px}
+  .mc-end .mc-ente{gap:10px}
+  .mc-end .mc-ente small{display:none}
+  .mc-end .mc-ente img{height:26px!important}
+  .mc-end .mc-term li{padding:0;line-height:1.75}
+}
 /* /MC */
