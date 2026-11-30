@@ -5222,8 +5222,43 @@ function vtNewClass(){
 /* il pulsante «Nuova classe» nel pannello dei PC del docente */
 window.addEventListener('load',function(){setTimeout(vtRmCheck,500);if(vtRmStudent()||typeof window.pkPanel!=='function')return;var p0=window.pkPanel;
   window.pkPanel=function(){var r=p0.apply(this,arguments),o=document.getElementById('clOv'),c=o&&o.querySelector('.cl-card');if(!c||c.querySelector('.rm-new'))return r;
-    var d=document.createElement('div');d.className='rm-new';d.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,0,0,.14)';
-    d.innerHTML='<p style="margin:0;font-size:.95rem;line-height:1.45"><b>Arriva un’altra classe?</b> Codice nuovo, classifica e livelli azzerati.</p><button type="button" class="btn ghost" style="min-height:44px" onclick="vtNewClass()">Nuova classe</button>';c.appendChild(d);return r}});
+    var d=document.createElement('div');d.className='rm-new';d.style.cssText='display:grid;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(0,0,0,.14)';
+    var row='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px',tx='margin:0;font-size:.95rem;line-height:1.45';
+    d.innerHTML='<div style="'+row+'"><p style="'+tx+'"><b>Arriva un’altra classe?</b> Codice nuovo, classifica e livelli azzerati.</p><button type="button" class="btn ghost" style="min-height:44px" onclick="vtNewClass()">Nuova classe</button></div>'+
+      '<form style="'+row+'" onsubmit="return vtRmTake()"><label for="rmIn" style="'+tx+';flex:1 1 260px"><b>Si è chiusa la pagina e il codice è cambiato?</b> Scrivete il codice di prima: è sui PC dei ragazzi, accanto al nome.</label>'+
+      '<span style="display:flex;gap:10px"><input id="rmIn" maxlength="4" autocomplete="off" spellcheck="false" aria-label="Codice della classe da riprendere" placeholder="ABCD" style="font:inherit;font-size:1.1rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;width:6.4em;min-height:44px;padding:0 12px;border:1.5px solid rgba(0,0,0,.35);border-radius:6px;background:#fff;color:#111">'+
+      '<button class="btn ghost" style="min-height:44px">Riprendi</button></span><p id="rmErr" role="status" style="'+tx+';flex-basis:100%;min-height:1.45em;color:#B3261E"></p></form>';
+    c.appendChild(d);return r}});
+/* RIPRENDI — il docente chiude la pagina o il browser e la riapre.
+   Stesso browser: il codice e' lo stesso; il deck torna alla slide dove era la classe e non porta i PC a pagina 1.
+   Browser che non tiene i dati (finestra privata, altro PC, PC della scuola che cancella tutto): il codice cambia;
+   nel pannello dei PC «Riprendi» con il codice di prima, che i PC dei ragazzi mostrano accanto al nome. */
+var RM_H0=location.hash;
+function vtRmFreeKey(){return vtRmMod()==='stampa-3d-robotica.html'?'pkFree5':'pkFree'}
+function vtRmGet(c,cb){if(!vtOn())return cb(null,'rete');var done=0,t=setTimeout(function(){if(!done){done=1;cb(null,'rete')}},6000);
+  vtSb(function(sb){sb.from('vote_rooms').select('state,updated_at').eq('room',c+'PK').maybeSingle().then(function(r){if(done)return;done=1;clearTimeout(t);cb(r.data||null,r.error?'rete':'')},function(){if(!done){done=1;clearTimeout(t);cb(null,'rete')}})})}
+function vtRmResume(){if(VOTE_ROOM||vtRmStudent()||!vtOn()||typeof PK!=='object'||typeof pkIdx!=='function')return;
+  if(RM_H0&&RM_H0!=='#'&&RM_H0!=='#1')return;
+  /* finche' non so dove era la classe, non mando «slide 1» ai PC */
+  PK.k=vtRoom()+'|'+pkIdx()+'|'+PK.u.join(',');PK.t=Date.now();
+  vtRmGet(vtRoom(),function(d){var st=d&&d.state;
+    if(st&&st.m===vtRmMod()&&st.s>1&&Date.now()-Date.parse(d.updated_at)<8*3600e3&&pkIdx()===1){
+      if(Array.isArray(st.u)){PK.u=st.u;try{localStorage.setItem(vtRmFreeKey(),JSON.stringify(st.u))}catch(e){}}
+      location.hash='#'+st.s;if(typeof pkToast==='function')pkToast('Classe '+vtRoom()+' ripresa dalla slide '+st.s+'.')}
+    PK.k=''})}
+function vtRmTake(){var i=document.getElementById('rmIn'),e=document.getElementById('rmErr'),c=((i&&i.value)||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+  var say=function(t){if(e)e.textContent=t};
+  if(c.length!==4){say('Servono i quattro caratteri del codice.');return false}
+  if(c===vtRoom()){say('È già il codice di questa classe.');return false}
+  say('Cerco la classe '+c+'…');
+  vtRmGet(c,function(d,err){var st=d&&d.state;
+    if(err){say('Non riesco a raggiungere il server: controllate la rete.');return}
+    if(!st){say('Nessuna classe con il codice '+c+'. Copiatelo dal PC di un ragazzo, accanto al nome.');return}
+    if(st.m&&st.m!==vtRmMod()){say('Il codice '+c+' è di un altro modulo.');return}
+    try{localStorage.setItem(vtRmKey(),JSON.stringify({c:c,t:Date.now()}));if(Array.isArray(st.u))localStorage.setItem(vtRmFreeKey(),JSON.stringify(st.u))}catch(x){}
+    history.replaceState(null,'',location.pathname+'#'+(st.s||1));location.reload()});
+  return false}
+document.addEventListener('DOMContentLoaded',vtRmResume);
 /* ROOM:END */
 function vtUrl(){return nwUrl()}
 function vtSb(cb){if(!vtOn())return;if(VT.sb)return cb(VT.sb);VT.sbWait.push(cb);if(VT.sbWait.length>1)return;
