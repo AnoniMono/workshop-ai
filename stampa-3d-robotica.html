@@ -6494,6 +6494,17 @@ function vtRmTake(){var i=document.getElementById('rmIn'),e=document.getElementB
     history.replaceState(null,'',location.pathname+'#'+(st.s||1));location.reload()});
   return false}
 document.addEventListener('DOMContentLoaded',vtRmResume);
+/* MODULI — nell'indice del docente, «Tutti i moduli» torna alla pagina dei moduli.
+   Mai sui PC dei ragazzi (?classe=) ne' sulle pagine dei telefoni. E' un pulsante, non un link:
+   l'indirizzo della pagina dei docenti non compare mai, nemmeno nell'angolo del browser al passaggio del mouse. */
+function vtRmHubGo(){location.href='docente-vhyrvp.html'}
+document.addEventListener('DOMContentLoaded',function(){
+  if(vtRmStudent()||['VOTE_ROOM','AG_ROOM','DR_ROOM','GT_ROOM','PA_ROOM','ST_ROOM','ET_ROOM','NW_ROOM','PK_ROOM'].some(function(n){return window[n]}))return;
+  var m=document.getElementById('menu'),h=m&&m.querySelector('h3');if(!m||document.getElementById('rmHub'))return;
+  var b=document.createElement('button');b.type='button';b.id='rmHub';b.onclick=vtRmHubGo;
+  b.style.cssText='align-self:flex-start;display:inline-flex;align-items:center;gap:.55em;min-height:44px;margin:0 0 1.1rem;padding:0 1.1em;border:1.5px solid rgba(255,255,255,.4);border-radius:999px;background:transparent;color:#fff;font:inherit;font-size:1rem;font-weight:600;cursor:pointer';
+  b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Tutti i moduli';
+  if(h)m.insertBefore(b,h);else m.insertBefore(b,m.firstChild)});
 /* ROOM:END */
 function vtUrl(){return nwUrl()}
 function vtSb(cb){if(!vtOn())return;if(VT.sb)return cb(VT.sb);VT.sbWait.push(cb);if(VT.sbWait.length>1)return;
