@@ -3496,6 +3496,13 @@ html.clpc .cl-chip{display:none!important}
 .lec-fig .at-view svg{max-height:22vh}
 .lec-fig .at-cap{display:block;margin:.6em 0 0;font:400 .78rem/1.4 var(--ff-body);color:#5A5A5A;text-align:center}
 .lec-fig .at-view p{color:#3A3A3A}
+/* la forbice del livello 9: sta sul legame e si "chiude" mentre si trascina */
+.rx-cut{position:absolute;left:0;top:0;translate:-50% -50%;display:flex;align-items:center;gap:.35em;
+  padding:.3em .5em;border-radius:999px;background:#C9342B;border:2px solid #fff;
+  box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none;z-index:6}
+.rx-cut .ic{width:1.15em;height:1.15em;color:#fff}
+.rx-cut i{display:block;height:5px;width:0;min-width:5px;border-radius:999px;background:#FFD36A;transition:width .06s linear}
+.rx-cut.on{background:#1F9254}
 
 /* SK:LAB - module 2 game skin: the Siena drug-discovery lab, two rooms.
    Scope: body.sk-lab. Default room = the wet bench (day).
@@ -3801,6 +3808,19 @@ body.sk-lab .slide.ux.room-pc .lp-p .b2-list li b{background:transparent;color:v
 
 /* B2 sulla game shell (layout 2): il toast resta sopra gli oggetti della scena */
 body.gs .gs-play .b2-toast,body.gs .gs-play .lp-toast{z-index:7}
+
+/* Codice classe al proiettore: indirizzo corto e codice, leggibili dal fondo dell'aula.
+   Lo stile sta qui e non accanto a .cl-url, che e' nella regione copiata dal modulo 3. */
+.cl-url{word-break:normal!important;overflow-wrap:normal!important;white-space:nowrap;
+  font-size:clamp(1rem,2.1vw,1.9rem)!important;text-align:center;letter-spacing:0;padding:.5em .4em!important}
+.cl-code{margin:.1em 0 .8em;text-align:center;font:600 clamp(1rem,1.7vw,1.35rem)/1.2 var(--ff-body);color:var(--ink-2)}
+.cl-code b{display:inline-block;margin-left:.3em;padding:.12em .45em;border-radius:6px;
+  background:#16304F;color:#fff;font:700 clamp(1.5rem,3.2vw,2.9rem)/1.1 ui-monospace,Consolas,monospace;letter-spacing:.12em}
+/* lavagna della classe: indirizzo e codice leggibili dal fondo dell'aula */
+.gl-ju{display:block;margin:.15em 0 .1em;font:700 clamp(1rem,1.7vw,1.45rem)/1.2 ui-monospace,Consolas,monospace;white-space:nowrap}
+.gl-jc{display:block;font:600 .95rem/1.2 var(--ff-body)}
+.gl-jc b{display:inline-block;margin-left:.3em;padding:.1em .4em;border-radius:5px;background:#16304F;color:#fff;
+  font:700 clamp(1.2rem,2.3vw,1.9rem)/1.1 ui-monospace,Consolas,monospace;letter-spacing:.1em}
 
 /* GS: game shell. Layout shared by both decks + two themes (gs-off workshop, gs-lab lab).
    Sprites: Kenney UI Pack, UI Pack Sci-Fi, Toon Characters (CC0), in img/game/. */
@@ -7197,6 +7217,7 @@ function lbRun(){LB.t.forEach(clearTimeout);LB.t=[];var li=document.querySelecto
    Il docente può rendere «libere» alcune pagine: lì il ragazzo può andare per conto suo. */
 var PK_ROOM=(function(){try{var c=new URLSearchParams(location.search).get('classe');return c&&/^[A-Za-z0-9]{4}$/.test(c)?c.toUpperCase():''}catch(e){return ''}})();
 var PK={s:0,u:[],k:'',t:0,poll:0,warn:0};
+var PK_SHORT='anonimono.github.io/workshop-ai';
 function pkSlides(){return [].slice.call(document.querySelectorAll('.slide'))}
 function pkIdx(){var a=pkSlides();for(var i=0;i<a.length;i++)if(a[i].classList.contains('current'))return i+1;return 1}
 function pkUrl(){return (VOTE_PAGE||location.origin+location.pathname)+'?classe='+vtRoom()}
@@ -7207,7 +7228,7 @@ function pkInit(){
   if(vtOn()&&!VOTE_ROOM&&!NW_ROOM){setInterval(pkPublish,1500)}
   setInterval(pkChip,500)}
 function pkPublish(){var s=pkIdx(),k=vtRoom()+'|'+s+'|'+PK.u.join(',');if(k===PK.k&&Date.now()-PK.t<15000)return;PK.k=k;PK.t=Date.now();
-  vtSb(function(sb){sb.from('vote_rooms').upsert({room:vtRoom()+'PK',state:{s:s,u:PK.u},updated_at:new Date().toISOString()}).then(function(r){if(r.error)PK.k=''})})}
+  vtSb(function(sb){sb.from('vote_rooms').upsert({room:vtRoom()+'PK',state:{s:s,u:PK.u,m:(VOTE_PAGE||location.pathname).split('/').pop()},updated_at:new Date().toISOString()}).then(function(r){if(r.error)PK.k=''})})}
 function pkChip(){var c=G('pkChip'),sl=pkSlides()[pkIdx()-1];if(!c){c=document.createElement('p');c.id='pkChip';c.className='cl-chip';document.body.appendChild(c)}
   var free=sl&&PK.u.indexOf(sl.id)>=0;c.classList.toggle('on',free);c.innerHTML=free?'<svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Pagina libera sui PC':''}
 /* pannello del docente */
@@ -7215,7 +7236,7 @@ function pkPanel(){var o=G('clOv');if(!o){o=document.createElement('div');o.id='
   var sl=pkSlides()[pkIdx()-1],free=PK.u.indexOf(sl.id)>=0,tt=function(s){var h=s.querySelector('h2,h1');return h?h.textContent.trim():(s.getAttribute('data-section')||'')};
   o.innerHTML='<div class="cl-card"><button class="cl-x" onclick="G(\'clOv\').classList.remove(\'on\')" aria-label="Chiudi"><svg class="ic"><use href="#i-x"/></svg></button>'+
    '<p class="cl-k">I PC dei ragazzi</p><h3>Aprite questo indirizzo sui PC</h3>'+
-   '<div class="cl-grid"><div><p class="cl-url">'+pkUrl().replace(/^https?:\/\//,'')+'</p>'+
+   '<div class="cl-grid"><div><p class="cl-url">'+PK_SHORT+'</p>'+'<p class="cl-code">Codice <b>'+vtRoom()+'</b></p>'+
    '<p class="cl-p">Ognuno scrive il suo nome. Poi il PC <b>segue la vostra slide</b>: quando andate avanti voi, vanno avanti anche loro. Nelle pagine libere possono muoversi da soli.</p>'+
    '<p class="cl-n" id="clN">'+(vtOn()?'…':'Collegamento non disponibile')+'</p></div><div class="cl-qr" id="clQr"></div></div>'+
    '<div class="cl-pg"><p><b>Questa pagina</b> · '+pkIdx()+' · '+tt(sl)+'</p><button class="btn'+(free?' ghost':'')+'" onclick="pkFree(\''+sl.id+'\')">'+(free?'Blocca questa pagina':'Rendi libera questa pagina')+'</button></div>'+
@@ -8178,11 +8199,11 @@ function glTick(){var id=glSlide();if(id!==GL.cur){GL.cur=id;GL.show='';if(PK_RO
     b='<div class="gl-bl"><p class="gl-k">Livello '+glLvNum(id)+' · '+(run.on?'in corso':'finito')+'</p><h2>'+esc(lv.n)+'</h2>'+
      '<p class="gl-clock'+(run.on?' on':'')+'">'+M3_IC(run.on?'timer':'flag')+'<b id="glTm">'+tm+'</b></p>'+
      '<dl class="gl-ct"><div><dt>Collegati</dt><dd>'+GL.nconn+'</dd></div><div><dt>In gioco</dt><dd>'+R.length+'</dd></div><div><dt>Finito</dt><dd>'+fin+'</dd></div></dl>'+
-     (R.length?'<div class="gl-join"><div class="gl-qs"></div><p>Non siete ancora dentro? Inquadrate il codice o aprite<br><b>'+esc(pkUrl().replace(/^https?:\/\//,''))+'</b></p></div>':'')+'</div>'+
+     (R.length?'<div class="gl-join"><div class="gl-qs"></div><p>Non siete ancora dentro? Inquadrate il codice, oppure aprite<br><b class="gl-ju">'+esc(typeof PK_SHORT!=='undefined'?PK_SHORT:pkUrl().replace(/^https?:\/\//,''))+'</b><span class="gl-jc">Codice <b>'+esc(vtRoom())+'</b></span></p></div>':'')+'</div>'+
      '<div class="gl-br"><p class="gl-k">Classifica del livello</p>'+(R.length?'<ol class="gl-rk">'+R.slice(0,10).map(function(r,i){var x=r.d.gl,p=x.of?Math.min(1,x.s/x.of):0;
         return '<li class="'+(x.done?'done':'')+'"><b class="gl-n">'+(i+1)+'</b><span class="gl-nm">'+esc(ksName(r.n))+'<small>'+esc(x.done?'Finito':x.l||'')+'</small></span><i class="gl-pb"><i style="width:'+Math.round(p*100)+'%"></i></i><span class="gl-st">'+(x.st?mbStars?mbStars(x.st):x.st+'★':'')+'</span><b class="gl-pt">'+x.pts+'</b></li>'}).join('')+'</ol>'+
         (R.length>10?'<p class="gl-more">e altri '+(R.length-10)+'</p>':''):'<p class="gl-empty">'+(run.on?'Ancora nessun progresso: i primi arrivano tra pochi secondi.':'Nessuno ha giocato questo livello.')+'</p>'+
-        (run.on?'<div class="gl-join gl-jbig"><div class="gl-qs"></div><p>Entrate nel livello: inquadrate il codice o aprite<br><b>'+esc(pkUrl().replace(/^https?:\/\//,''))+'</b></p></div>':''))+'</div>';
+        (run.on?'<div class="gl-join gl-jbig"><div class="gl-qs"></div><p>Entrate nel livello: inquadrate il codice, oppure aprite<b class="gl-ju">'+esc(typeof PK_SHORT!=='undefined'?PK_SHORT:pkUrl().replace(/^https?:\/\//,''))+'</b><span class="gl-jc">Codice <b>'+esc(vtRoom())+'</b></span></p></div>':''))+'</div>';
   bd.innerHTML=b;bd.hidden=false;var q=bd.querySelector('.gl-qs');if(q){var big=!!q.closest('.gl-jbig'),u=pkUrl(),k=u+(big?'b':'s');
     if(!GL.qr||GL.qr._k!==k){GL.qr=document.createElement('div');GL.qr.className='cl-qr';GL.qr._k=k;GL.qr.setAttribute('data-qr',u);GL.qr.setAttribute('data-size',big?260:132);q.appendChild(GL.qr);vtQr(GL.qr,u,big?260:132)}q.appendChild(GL.qr)}}
 
@@ -9343,180 +9364,236 @@ function af8Ans(k){var L=B2L.sAFG;if(!b2LvCan(L)||L.v.ans>=0)return;b2LvStart(L)
   else b2LvNo(L,k===0?'AlphaFold ha visto molte proteine simili: il cuore lo prevede benissimo. Il problema è un altro.':'La lunghezza non c’entra: il cuore è lungo 200 amminoacidi ed è blu.')}
 
 /* ================= Livello 9 · La retrosintesi: smontare il nirmatrelvir =================
-   Il punto del livello: devono stagliuzzare loro, sentire quanto ci vuole senza la regola,
-   e capire perché l'AI ci mette poco.
-   Passo 1  a tentativi: si trascina la lama attraverso il legame. Se il legame regge, trema
-            e resta attaccato: si perde un tentativo. È quello che succedeva prima del 1960.
-   Passo 2  la regola di Corey: i legami ammidici si accendono, e il lavoro finisce in 4 tagli.
-   Passo 3  l'AI: prova le strade una dopo l'altra, scarta quelle mai riuscite, tiene le 4 buone.
-   Molecola, pezzi e prezzi: dai dati già approvati (PX_T, PX_AI). */
+   La molecola e' quella VERA: i 35 atomi del ligando 4WI della struttura 8H82, le stesse
+   coordinate che la classe ha gia' visto nel livello 4. I legami sono dedotti dalle distanze
+   e i 4 legami ammidici li trova la chimica, non li scegliamo noi.
+   Passo 1  a tentativi: si trascina la forbice sul legame. Se il legame regge, trema: si perde
+            un tentativo. E' quello che si faceva prima del 1960, per giorni, su carta.
+   Passo 2  la regola di Corey: gli ammidici si accendono e il lavoro finisce in 3 tagli.
+   Passo 3  l'AI: prova le strade, scarta quelle mai riuscite, tiene le stesse che hanno trovato loro. */
 GM_MD.forbice=['Mano ferma','Il nirmatrelvir smontato senza un taglio sprecato.','scissors'];
 
-/* i 14 legami della catena. b=1 è l'ammidico, il solo che si sappia ricucire;
-   p = il pezzo che si stacca; w = perché quel legame non si taglia. */
-var RX_B=[
- {b:0,n:'legame C–C',w:'due carboni: spezzarli è facile, ricucirli no.'},
- {b:0,n:'legame C–C',w:'ancora carbonio–carbonio: nessuna reazione pulita per rifarlo.'},
- {b:1,n:'legame ammidico',p:'NITR'},
- {b:0,n:'legame C–N dell’anello',w:'è dentro l’anello: si apre e non torna più.'},
- {b:0,n:'legame C–C',w:'carbonio–carbonio.'},
- {b:1,n:'legame ammidico',p:'LAT'},
- {b:0,n:'legame C–C',w:'carbonio–carbonio.'},
- {b:0,n:'legame dell’anello doppio',w:'rompe la gabbia rigida: quella forma non si rifà.'},
- {b:1,n:'legame ammidico',p:'BIC'},
- {b:0,n:'legame C–C',w:'carbonio–carbonio.'},
- {b:1,n:'legame ammidico',p:'CAP'},
- {b:0,n:'legame C–F',w:'il fluoro sta sul carbonio: non è lì che si smonta.'},
- {b:0,n:'legame C–C',w:'carbonio–carbonio.'},
- {b:0,n:'legame C=O',w:'è un doppio legame con l’ossigeno: non è un punto di taglio.'}];
-var RX_GOOD=[2,5,8,10];
-var RX_PZ={NITR:['Testa reattiva',3],LAT:['Anello S1',5],BIC:['Anello doppio',12],CAP:['Cappuccio finale',2]};
-var RX_CUT=15;   /* quanto bisogna trascinare perché la lama passi tutto il legame */
+/* atomi del nirmatrelvir: [nome, elemento, x, y, z] in angstrom, centrati */
+var RX_AT=[["C8","C",2.75,4.13,0.05],["C3","C",1.61,2.61,-4.71],["C1","C",-0.12,0.62,-2.2],["C13","C",-0.45,-0.58,0.65],["C21","C",-0.67,-2.81,3.36],["C6","C",0.51,4.13,-0.87],["C7","C",0.61,5.08,0.4],["C10","C",-2.9,1.11,1.55],["C9","C",3.37,2.72,0.04],["C2","C",0.68,1.42,-3.17],["C11","C",-4.19,1.04,0.79],["C12","C",-3.72,0.26,-0.37],["C14","C",-1.76,-1.24,1.09],["C15","C",-2.07,-2.4,2.03],["C16","C",-3.2,-3.27,1.5],["C17","C",-1.03,-3.4,2.3],["C18","C",-2.79,-4.5,0.73],["C4","C",2.6,3.12,-3.74],["C5","C",1.74,3.34,-2.51],["C19","C",-1.3,-4.53,3.26],["C22","C",0.38,-3.37,4.3],["C20","C",-2.26,-5.42,2.6],["C23","C",-4.15,-2.47,0.64],["N5","N",4.02,3.79,0.7],["N1","N",-0.52,0.2,-0.99],["N3","N",-1.25,-1.67,-0.05],["N4","N",-0.12,-2.11,2.4],["N2","N",1.83,4.92,0.86],["O1","O",2.86,4.84,-0.93],["O2","O",-0.09,0.1,-3.29],["O3","O",-0.49,0.2,1.73],["O4","O",-1.46,-3.4,4.09],["F1","F",1.3,-2.6,4.72],["F2","F",0.86,-4.4,3.68],["F3","F",0.01,-3.9,5.4]];
+var RX_BO=[[0,8],[0,24],[0,28],[1,19],[1,23],[2,9],[2,26],[2,29],[3,20],[3,25],[3,30],[4,21],[4,27],[4,31],[5,6],[5,8],[6,24],[7,10],[7,25],[8,18],[9,11],[9,25],[10,11],[10,12],[11,12],[12,13],[12,14],[15,22],[16,22],[17,22],[18,19],[19,26],[20,22],[20,27],[21,32],[21,33],[21,34]];
+/* le stesse 35 posizioni, distese in piano come una formula di struttura:
+   stessi atomi e stessi legami, ma leggibili e tutti raggiungibili */
+var RX_XY=[[16.95,3.53],[11.08,-8.4],[1.97,-1.81],[-1.45,6.18],[-5.16,-5.45],[11.03,5.25],[12.83,8.45],[-7.87,2.85],[13.08,1.88],[-2.53,-1.51],[-10.73,0.57],[-8.56,-2.03],[-13.1,-2.04],[-15.56,-5.14],[-16.21,0.3],[-9.82,13.16],[-11.39,8.6],[-5.07,13.04],[11.76,-1.81],[9.32,-4.95],[-5.27,5.96],[-3.56,-9.92],[-7.66,9.99],[13.18,-11.18],[16.37,7.44],[-3.22,2.7],[5.33,-4.02],[-5.36,-0.01],[20.17,1.79],[4.26,0.99],[1.51,8.49],[-8.0,-7.55],[0.03,-9.16],[-1.82,-13.38],[-6.53,-12.81]];
+/* i tre tagli che staccano davvero un pezzo (il quarto ammidico e' dentro un anello) */
+var RX_CUTS={6:{n:'Testa reattiva',s:'la punta che blocca l’enzima',e:3},
+             9:{n:'Blocco centrale',s:'il raccordo fra le tasche',e:5},
+             12:{n:'Cappuccio CF₃',s:'chiude la molecola',e:2}};
+var RX_GOOD=[6,9,12];
+/* perche' gli altri legami non si tagliano */
+var RX_WHY={C:'carbonio–carbonio: spezzarlo e’ facile, ricucirlo no.',
+            R:'e’ dentro un anello: si apre e non torna piu’.',
+            F:'il fluoro sta sul carbonio: non e’ li’ che si smonta.',
+            O:'e’ un doppio legame con l’ossigeno: non e’ un punto di taglio.',
+            N:'e’ un legame C–N, ma senza l’ossigeno accanto: non e’ un’ammide.'};
+var RX_DRAG=14;   /* quanto bisogna trascinare perche' la forbice passi il legame */
+var RX_COL={C:0x3A4150,N:0x2D6FD6,O:0xC0322B,F:0x27A567};
+
+/* in che anello sta ogni atomo: serve per spiegare i legami che reggono */
+var RX_RING=null;
+function rx9Rings(){if(RX_RING)return RX_RING;var adj={};RX_BO.forEach(function(b){(adj[b[0]]=adj[b[0]]||[]).push(b[1]);(adj[b[1]]=adj[b[1]]||[]).push(b[0])});
+  var inring={};RX_BO.forEach(function(b,k){
+    /* se togliendo il legame i due capi restano collegati, il legame e' in un anello */
+    var seen={},q=[b[0]];seen[b[0]]=1;
+    while(q.length){var u=q.pop();(adj[u]||[]).forEach(function(v){
+      if((u===b[0]&&v===b[1])||(u===b[1]&&v===b[0]))return;
+      if(!seen[v]){seen[v]=1;q.push(v)}})}
+    if(seen[b[1]])inring[k]=1});
+  RX_RING=inring;return inring}
+
+/* perche' questo legame non cede */
+function rx9Why(k){var b=RX_BO[k],a=RX_AT[b[0]][1],c=RX_AT[b[1]][1],R=rx9Rings();
+  if(a==='F'||c==='F')return RX_WHY.F;
+  if(R[k])return RX_WHY.R;
+  if((a==='C'&&c==='O')||(a==='O'&&c==='C'))return RX_WHY.O;
+  if((a==='C'&&c==='N')||(a==='N'&&c==='C'))return RX_WHY.N;
+  return RX_WHY.C}
+function rx9Name(k){var b=RX_BO[k];return 'legame '+RX_AT[b[0]][1]+'–'+RX_AT[b[1]][1]}
 
 function rx9N(L){return L.v.cut.length}
-function rx9Left(L){return 4-rx9N(L)}
+function rx9Left(L){return 3-rx9N(L)}
 
-/* ---- il gesto: si prende la lama e la si trascina attraverso il legame ---- */
+/* ---- il gesto: si prende la forbice e la si trascina attraverso il legame ---- */
 function rx9Down(L,e){var V=L.v;if(!b2LvCan(L))return false;
-  var h=b2Pick(L,e,V.sc);if(!h||!h.length)return false;
-  var m=h[0].object,p=b2Plane(L,e,m.position.z);
-  V.drag={k:m.userData.rx,m:m,p0:p||m.position.clone(),run:0,fired:0};
+  /* si afferra il LEGAME: la forbice (una sola) ci si posa sopra */
+  var h=b2Pick(L,e,V.bonds);if(!h||!h.length)return false;
+  var k=h[0].object.userData.k;if(k===undefined||V.cut.indexOf(k)>=0)return false;
+  var p=b2Plane(L,e,h[0].point.z)||h[0].point.clone();
+  V.drag={k:k,p0:p,run:0,fired:0};
+  rx9Hold(L,k,0);
   return true}
 function rx9Move(L,e){var V=L.v,d=V.drag;if(!d)return;
-  var p=b2Plane(L,e,d.m.position.z);if(!p)return;
+  var p=b2Plane(L,e,V.bonds[d.k].position.z);if(!p)return;
   var dx=p.x-d.p0.x,dy=p.y-d.p0.y,dz=p.z-d.p0.z;d.run=Math.sqrt(dx*dx+dy*dy+dz*dz);
-  /* la lama affonda nel legame mentre trascinano */
-  d.m.position.y=d.m.userData.mp.y-5-Math.min(7,d.run*.3);
-  if(d.run>=RX_CUT&&!d.fired){d.fired=1;rx9Cut(L,d.k)}}
+  rx9Hold(L,d.k,Math.min(1,d.run/RX_DRAG));
+  if(d.run>=RX_DRAG&&!d.fired){d.fired=1;rx9Cut(L,d.k)}}
 function rx9Up(L){var V=L.v,d=V.drag;if(!d)return;
-  if(d.m)d.m.position.y=d.m.userData.mp.y-5;
-  if(!d.fired&&d.run>3)b2LvSay(L,'Trascinate più a fondo: la lama deve passare il legame da parte a parte.');
-  V.drag=null}
+  if(!d.fired&&d.run>3)b2LvSay(L,'Trascinate piu’ a fondo: la forbice deve passare il legame da parte a parte.');
+  V.drag=null;rx9Hold(L,-1,0)}
+/* la forbice: un'etichetta sul legame, che si chiude man mano che si trascina.
+   In HTML e non in 3D: al proiettore si legge sempre, e non finisce mai dietro un atomo. */
+function rx9Hold(L,k,bite){var V=L.v;
+  V.hold=(k<0||V.cut.indexOf(k)>=0)?-1:k;V.bite=bite||0;
+  if(V.holdLb){V.holdLb.show=false}
+  if(V.hold<0){b2LvLabels(L);return}
+  var pct=Math.round(V.bite*100);
+  if(!V.holdLb)V.holdLb=b2Lbl(L,V.bonds[k].position.clone(),'','rx-cut');
+  V.holdLb.p=V.bonds[k].position.clone();
+  V.holdLb.h=M3_IC('scissors')+'<i style="width:'+pct+'%"></i>';
+  V.holdLb.c='rx-cut'+(V.bite>=1?' on':'');
+  V.holdLb.show=true;
+  if(V.holdLb.e){V.holdLb.e.className=V.holdLb.c;V.holdLb.e.innerHTML=V.holdLb.h}
+  b2LvLabels(L)}
 
 /* ---- il taglio ---- */
-function rx9Cut(L,i){var V=L.v,b=RX_B[i];
-  if(V.cut.indexOf(i)>=0)return;
+function rx9Cut(L,k){var V=L.v;
+  if(V.cut.indexOf(k)>=0)return;
   b2LvStart(L);V.tries++;
-  if(!b.b){
-    /* il legame regge: è questo che faceva perdere giorni */
-    if(V.miss.indexOf(i)<0)V.miss.push(i);
-    V.shake=i;V.shakeT=performance.now();
-    b2LvNo(L,'<b>'+b.n+'</b>: il legame regge, '+b.w+' <b>Tentativo '+V.tries+'</b>.');
+  var good=RX_CUTS[k];
+  if(!good){
+    if(V.miss.indexOf(k)<0)V.miss.push(k);
+    V.shake=k;V.shakeT=performance.now();if(V.bonds[k])V.bonds[k].userData.hx=V.bonds[k].position.x;
+    b2LvNo(L,'<b>'+rx9Name(k)+'</b>: il legame regge, '+rx9Why(k)+' <b>Tentativo '+V.tries+'</b>.');
     rx9Paint(L);b2LvPanel(L);return}
-  V.cut.push(i);
-  var nm=RX_PZ[b.p][0],left=rx9Left(L);
-  b2LvOk(L,L.step===0?15:25,'<b>'+nm+'</b> staccato'+(left?'. Ne restano <b>'+left+'</b>.':'. Molecola smontata.'));
+  V.cut.push(k);
+  var left=rx9Left(L);
+  b2LvOk(L,L.step===0?20:30,'<b>'+good.n+'</b> staccato'+(left?'. Ne restano <b>'+left+'</b>.':'. Molecola smontata.'));
   rx9Paint(L);b2LvPanel(L);
   if(left===0){
     if(L.step===0){V.blind=V.tries;setTimeout(function(){b2LvNext(L)},2100)}
     else{V.smart=V.tries-(V.blind||0);setTimeout(function(){b2LvNext(L)},2100)}}}
 
-/* ---- la ricerca dell'AI: ogni riga è una strada provata, scartata o tenuta ---- */
+/* ---- la ricerca dell'AI ---- */
 var RX_AIR=[
  {t:'taglio C–C in mezzo',ok:0,w:'mai riuscito a ricucire'},
  {t:'apertura dell’anello',ok:0,w:'l’anello non torna'},
  {t:'ammidico sulla testa',ok:1,w:'reazione nota, 1 200 esempi'},
  {t:'taglio C–F',ok:0,w:'nessuna reazione nota'},
- {t:'ammidico sull’anello S1',ok:1,w:'reazione nota, 980 esempi'},
+ {t:'ammidico al centro',ok:1,w:'reazione nota, 980 esempi'},
  {t:'rottura della gabbia',ok:0,w:'forma persa'},
- {t:'ammidico sul doppio anello',ok:1,w:'reazione nota, 1 450 esempi'},
  {t:'ammidico sul cappuccio',ok:1,w:'reazione nota, 2 100 esempi'}];
 function rx9Race(L){var V=L.v;if(V.race)return;V.race=1;b2LvStart(L);
   var t0=performance.now();V.rows=[];V.aiN=0;
   var tick=function(){
     V.aiN+=34+Math.floor(Math.random()*26);
-    var want=Math.min(RX_AIR.length,Math.floor(V.aiN/140));
+    var want=Math.min(RX_AIR.length,Math.floor(V.aiN/160));
     while(V.rows.length<want)V.rows.push(RX_AIR[V.rows.length]);
     if(V.rows.length>=RX_AIR.length&&V.aiN>=1243){
       V.aiN=1243;V.aiMs=Math.round(performance.now()-t0);V.raceDone=1;b2LvPanel(L);
-      b2LvOk(L,40,'<b>1 243 strade</b> in <b>'+(V.aiMs/1000).toFixed(1)+' secondi</b>. Le 4 tenute sono le vostre.');
+      b2LvOk(L,40,'<b>1 243 strade</b> in <b>'+(V.aiMs/1000).toFixed(1)+' secondi</b>. Le tenute sono le vostre.');
       setTimeout(function(){b2LvFinish(L)},2800);return}
     b2LvPanel(L);requestAnimationFrame(tick)};
   requestAnimationFrame(tick)}
 
 /* ---- disegno ---- */
 function rx9Paint(L){var V=L.v;if(!L.S)return;
-  V.sc.forEach(function(m,i){var cut=V.cut.indexOf(i)>=0,miss=V.miss.indexOf(i)>=0;
-    m.visible=!cut;
-    m.material.color.set(miss?0xB9BFC9:(L.step>0&&RX_B[i].b)?0xFF8A3D:0xD8604A)});
-  V.bonds.forEach(function(cy,i){cy.visible=V.cut.indexOf(i)<0});
-  V.bits.forEach(function(g){var on=V.cut.some(function(i){return RX_B[i].p===g.userData.pz});
+  V.bonds.forEach(function(cy,k){var cut=V.cut.indexOf(k)>=0,miss=V.miss.indexOf(k)>=0;
+    cy.visible=!cut;
+    /* arancione = ammidico (solo dal passo 2), grigio = ha gia' retto */
+    cy.material.color.set(miss?0xAEB6C2:(L.step>0&&RX_CUTS[k])?0xF08C2E:0x59616E)});
+  V.bits.forEach(function(g){var on=V.cut.indexOf(g.userData.k)>=0;
     g.visible=on;if(g.userData.lb)g.userData.lb.show=on});
   b2LvLabels(L)}
 
+/* una forbice vera: due lame incrociate e due anelli per le dita */
+function rx9Scissors(L,k,pos,dir){var T=L.S.T,g=new T.Group();
+  /* una lama: sta nel piano x-z (il piano della molecola), punta lungo +x */
+  var mk=function(ang){
+    var b=new T.Group();
+    var blade=new T.Mesh(new T.BoxGeometry(9,1.2,1.8),b2Mat(L,0xC9342B,{roughness:.35,metalness:.5}));
+    blade.position.x=3.2;blade.castShadow=true;blade.userData.blade=1;b.add(blade);
+    var ring=new T.Mesh(new T.TorusGeometry(2,.55,8,18),b2Mat(L,0xC9342B,{roughness:.4}));
+    ring.position.x=-4.2;ring.rotation.x=Math.PI/2;ring.castShadow=true;ring.userData.blade=1;b.add(ring);
+    b.rotation.y=ang;return b};
+  g.add(mk(.30));g.add(mk(-.30));
+  g.position.copy(pos);
+  /* la forbice giace nel piano della molecola, di traverso sul legame:
+     l'asse delle lame e' perpendicolare al legame, cosi' lo "taglia" */
+  var ax=dir.clone().setComponent(1,0).normalize();
+  g.rotation.set(0,Math.atan2(ax.x,ax.z)+Math.PI/2,0);
+  g.userData.rx=k;g.userData.pick=1;g.userData.home=pos.clone();g.userData.dir=dir;g.userData.bite=0;
+  L.S.root.add(g);return g}
+
 var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
- cam:[0,-170,215],tg:[0,6,20],bench:[260,170],min:100,max:520,
- tk:['Ordine di lavoro · fabbricare la molecola','Sappiamo quale molecola serve. Adesso qualcuno deve <b>produrla</b>. Si legge la ricetta dalla fine: si smonta la molecola finita finché restano solo pezzi che si comprano in catalogo.'],
+ cam:[0,-150,120],tg:[0,0,0],bench:[200,160],min:70,max:400,
+ tk:['Ordine di lavoro · fabbricare la molecola','Sappiamo quale molecola serve: il <b>nirmatrelvir</b>, quello che avete visto incastrato nella Mpro. Adesso qualcuno deve <b>produrlo</b>. Si legge la ricetta dalla fine: si smonta la molecola finita finche’ restano solo pezzi che si comprano in catalogo.'],
  win:'Avete smontato il nirmatrelvir',
- moral:'Un taglio qualunque spezza il disegno ma non si sa ricucire: per questo, prima della regola, ci volevano giorni di tentativi. L’AI non è più intelligente di voi: prova migliaia di strade al secondo e tiene quelle che qualcuno ha già fatto funzionare. La regola giusta resta la vostra.',
+ moral:'Un taglio qualunque spezza il disegno ma non si sa ricucire: per questo, prima della regola, ci volevano giorni di tentativi. L’AI non e’ piu’ intelligente di voi: prova migliaia di strade al secondo e tiene quelle che qualcuno ha gia’ fatto funzionare. La regola giusta resta la vostra.',
  nextT:'Avanti: il quiz finale',
  steps:[
   {n:'A tentativi',k:'Passo 1 · Senza la regola',h:'Dove si taglia?',
-   p:'Questo è il <b>nirmatrelvir</b>. Per fabbricarlo bisogna staccarne <b>4 pezzi</b> che si comprano già pronti. Ci sono <b>14 legami</b> e nessuno vi ha detto quali cedono: <b>provate</b>. Un taglio vale solo se poi, in laboratorio, i due pezzi si sanno <b>ricucire</b>.',
-   d:function(L){return 'Trascinate una lama attraverso il legame. Pezzi staccati: '+rx9N(L)+' di 4 · tentativi: '+L.v.tries+'.'},
+   p:'Questa e’ la molecola <b>vera</b>: 35 atomi, gli stessi che avete visto nella tasca della Mpro. Grigio il carbonio, blu l’azoto, rosso l’ossigeno, verde il fluoro. Per fabbricarla bisogna staccarne <b>3 pezzi</b> che si comprano gia’ pronti. Su ogni legame c’e’ una <b>forbice</b>: nessuno vi ha detto quali cedono.',
+   d:function(L){return 'Trascinate una forbice attraverso il legame. Pezzi staccati: '+rx9N(L)+' di 3 · tentativi: '+L.v.tries+'.'},
    di:'scissors',
-   coach:{h:'Si taglia trascinando, non cliccando',p:'Prendete una <b>lama rossa</b> e trascinatela attraverso il legame, da parte a parte: appoggiarla non basta. Se il legame <b>regge</b>, trema e il pezzo resta attaccato: avete perso un tentativo. <b>Contateli</b>: è esattamente quello che facevano i chimici prima del 1960, per giorni, su carta.'},
-   key:'I 4 legami che cedono sono gli <b>ammidici</b>: il 3°, il 6°, il 9° e l’11° da sinistra. La classe di solito ci arriva in 8–12 tentativi. Quel numero serve per il confronto del passo 3.'},
+   coach:{h:'Si taglia trascinando, non cliccando',p:'Prendete una <b>forbice</b> e trascinatela attraverso il legame, da parte a parte: appoggiarla non basta. Se il legame <b>regge</b>, trema e il pezzo resta attaccato: avete perso un tentativo, e vi dico perche’ non cede. <b>Contateli</b>: e’ esattamente quello che facevano i chimici prima del 1960, per giorni, su carta. Girate la molecola con il mouse per vedere i legami nascosti.'},
+   key:'I 3 legami che cedono sono <b>ammidici</b> (C–N con l’ossigeno accanto): staccano la testa reattiva, il blocco centrale e il cappuccio CF₃. Tutti gli altri reggono. La classe di solito ci arriva in 8–14 tentativi: quel numero serve per il confronto del passo 3.'},
   {n:'La regola',k:'Passo 2 · Il legame ammidico',h:'Corey capovolge il problema',
-   p:'Tutti e quattro i tagli buoni erano lo stesso legame: l’<b>ammidico</b>, C–N con l’ossigeno accanto. È il legame che tiene insieme gli amminoacidi, e in laboratorio si rifà con una reazione nota. È la regola che vale il Nobel a <b>Corey nel 1990</b>. Adesso gli ammidici sono <b>arancioni</b>: rifate il lavoro.',
-   d:function(L){return 'Tagliate i 4 legami arancioni. Fatti: '+rx9N(L)+' di 4 · tentativi in questo passo: '+(L.v.tries-(L.v.blind||0))+'.'},
+   p:'Tutti i tagli buoni erano lo stesso legame: l’<b>ammidico</b>, C–N con l’ossigeno accanto. E’ il legame che tiene insieme gli amminoacidi — lo stesso che avete montato nel livello 1 — e in laboratorio si rifa’ con una reazione nota. E’ la regola che vale il Nobel a <b>Corey nel 1990</b>. Adesso gli ammidici sono <b>arancioni</b>.',
+   d:function(L){return 'Tagliate i 3 legami arancioni. Fatti: '+rx9N(L)+' di 3 · tentativi in questo passo: '+(L.v.tries-(L.v.blind||0))+'.'},
    di:'scissors',
-   coach:{h:'Una regola vale mille tentativi',p:'Non è cambiata la molecola: è cambiato quello che sapete. Prima provavate 14 legami alla cieca, adesso ne guardate 4. In chimica una regola così si chiama <b>disconnessione</b>: dice dove conviene spezzare, perché quella ricucitura è già stata fatta migliaia di volte.'},
-   key:'Con i legami in evidenza bastano <b>4 tagli</b>. Il confronto con il passo 1 è il cuore della lezione: la regola non rende più bravi, toglie i tentativi inutili.'},
-  {n:'L’AI',k:'Passo 3 · La macchina',h:'Perché l’AI ci mette poco',
-   p:'I programmi di retrosintesi (<b>AiZynthFinder</b> di AstraZeneca, aperto e gratuito, <b>ASKCOS</b> del MIT) non ricevono la regola di Corey: la <b>ricavano</b> da milioni di reazioni già pubblicate. Poi provano le strade una dopo l’altra, scartano quelle che nessuno ha mai fatto funzionare e tengono le altre. Guardate: fa la vostra stessa cosa, molto più in fretta.',
+   coach:{h:'Una regola vale mille tentativi',p:'Non e’ cambiata la molecola: e’ cambiato quello che sapete. Prima provavate legami alla cieca, adesso ne guardate 3. In chimica una regola cosi’ si chiama <b>disconnessione</b>: dice dove conviene spezzare, perche’ quella ricucitura e’ gia’ stata fatta migliaia di volte.'},
+   key:'Con i legami in evidenza bastano <b>3 tagli</b>. Il confronto con il passo 1 e’ il cuore della lezione: la regola non rende piu’ bravi, toglie i tentativi inutili.'},
+  {n:'L’AI',k:'Passo 3 · La macchina',h:'Perche’ l’AI ci mette poco',
+   p:'I programmi di retrosintesi (<b>AiZynthFinder</b> di AstraZeneca, aperto e gratuito, <b>ASKCOS</b> del MIT) non ricevono la regola di Corey: la <b>ricavano</b> da milioni di reazioni gia’ pubblicate. Poi provano le strade una dopo l’altra, scartano quelle che nessuno ha mai fatto funzionare e tengono le altre. Guardate: fa la vostra stessa cosa, molto piu’ in fretta.',
    d:'Premete «Fai partire la ricerca» e guardate le strade che prova.',
    di:'cpu',
-   coach:{h:'Non è magia: è velocità e memoria',p:'Due motivi, e nessuno è «l’AI è più intelligente». Primo: prova <b>migliaia di strade al secondo</b>, voi una ogni qualche secondo. Secondo: ha in memoria <b>milioni di reazioni già riuscite</b>, quindi sa subito quali tagli si sanno ricucire. Quello che non sa è se la reazione funzionerà <b>su questa molecola</b>: quello lo dice solo il laboratorio.'},
-   key:'1 243 strade in pochi secondi su un portatile. Le 4 tenute sono gli stessi legami ammidici trovati dalla classe. Messaggio: la macchina dà velocità e memoria, la verifica resta umana.'}],
+   coach:{h:'Non e’ magia: e’ velocita’ e memoria',p:'Due motivi, e nessuno e’ «l’AI e’ piu’ intelligente». Primo: prova <b>migliaia di strade al secondo</b>, voi una ogni qualche secondo. Secondo: ha in memoria <b>milioni di reazioni gia’ riuscite</b>, quindi sa subito quali tagli si sanno ricucire. Quello che non sa e’ se la reazione funzionera’ <b>su questa molecola</b>: quello lo dice solo il laboratorio.'},
+   key:'1 243 strade in pochi secondi su un portatile. Le tenute sono gli stessi legami ammidici trovati dalla classe. Messaggio: la macchina da’ velocita’ e memoria, la verifica resta umana.'}],
  reset:function(L){L.v={cut:[],miss:[],tries:0,blind:0,smart:0,aiN:0,aiMs:0,race:0,raceDone:0,rows:[],sc:[],bonds:[],bits:[],drag:null,shake:null}},
- build:function(L){var T=L.S.T,V=L.v;
+ build:function(L){var T=L.S.T,V=L.v,K=2.6;   /* K: angstrom -> unita' del banco */
   if(L.step===1){V.cut=[];V.miss=[]}
   if(L.step===2)V.cut=RX_GOOD.slice();
-  var pts=[];for(var i=0;i<15;i++)pts.push(new T.Vector3(-91+i*13,0,(i%2?20:40)));
-  pts.forEach(function(p){b2Mesh(L,new T.SphereGeometry(4.2,16,12),b2Mat(L,0x2D3340,{roughness:.4}),[p.x,p.y,p.z],true)});
-  V.bonds=[];
-  for(i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1],mid=a.clone().lerp(b,.5),len=a.distanceTo(b);
-   var cy=new T.Mesh(new T.CylinderGeometry(1.5,1.5,len,10),b2Mat(L,0x2D3340,{roughness:.5}));
-   cy.position.copy(mid);cy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());
-   cy.castShadow=true;L.S.root.add(cy);V.bonds.push(cy)}
-  /* le lame: una per legame, da trascinare */
-  V.sc=RX_B.map(function(bd,k){var a=pts[k],c=pts[k+1],mp=a.clone().lerp(c,.5);mp.z+=(k%2?-9:9);mp.y=0;
-   var m=b2Mesh(L,new T.BoxGeometry(3.6,3,14),b2Mat(L,0xD8604A,{roughness:.55,clearcoat:0}),[mp.x,mp.y-5,mp.z],true);
-   m.userData.pick=1;m.userData.rx=k;m.userData.mp=mp;return m});
-  /* i pezzi staccati, sul ripiano, con il prezzo di catalogo */
-  V.bits=Object.keys(RX_PZ).map(function(pz,k){var g=new T.Group();
-   var m=b2Mesh(L,new T.BoxGeometry(34,18,8),b2Mat(L,0x3FBF7F,{roughness:.5}),[-96+k*64,58,10],true);
-   g.add(m);g.userData.pz=pz;g.visible=false;L.S.root.add(g);
-   g.userData.lb=b2Lbl(L,new T.Vector3(-96+k*64,58,26),'<b>'+RX_PZ[pz][0]+'</b> · '+RX_PZ[pz][1]+' €','lp-mk g');
-   g.userData.lb.show=false;return g});
-  RX_B.forEach(function(bd,k){if(L.step>0&&bd.b){var mp=V.sc[k].userData.mp;
-   b2Lbl(L,new T.Vector3(mp.x,mp.y-5,mp.z+10),'<b>ammidico</b>','lp-mk s')}});
+  var P=RX_XY.map(function(q){return new T.Vector3(q[0]*K,0,q[1]*K)});
+  /* gli atomi */
+  RX_AT.forEach(function(a,i){var r=a[1]==='C'?2.5:a[1]==='F'?2.2:2.7;
+    b2Mesh(L,new T.SphereGeometry(r,16,12),b2Mat(L,RX_COL[a[1]]||0x888888,{roughness:.35}),[P[i].x,P[i].y,P[i].z],true)});
+  /* i legami */
+  V.bonds=RX_BO.map(function(b,k){var a=P[b[0]],c=P[b[1]],mid=a.clone().lerp(c,.5),len=a.distanceTo(c);
+    var cy=new T.Mesh(new T.CylinderGeometry(1.5,1.5,len,12),b2Mat(L,0x59616E,{roughness:.5}));
+    cy.position.copy(mid);cy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),c.clone().sub(a).normalize());
+    cy.castShadow=true;cy.userData.k=k;cy.userData.pick=1;
+    var dir=c.clone().sub(a);cy.userData.ang=Math.atan2(dir.x,dir.z)+Math.PI/2;
+    L.S.root.add(cy);return cy});
+  V.sc=[];V.holdLb=null;V.hold=-1;
+  /* i pezzi staccati, sul ripiano in fondo */
+  var ks=Object.keys(RX_CUTS);
+  V.bits=ks.map(function(ks2,n){var k=+ks2,g=new T.Group();
+    var m=b2Mesh(L,new T.BoxGeometry(30,16,8),b2Mat(L,0x3FBF7F,{roughness:.5}),[-62+n*62,62,8],true);
+    g.add(m);g.userData.k=k;g.visible=false;L.S.root.add(g);
+    g.userData.lb=b2Lbl(L,new T.Vector3(-62+n*62,62,24),'<b>'+RX_CUTS[k].n+'</b> · '+RX_CUTS[k].e+' €','lp-mk g');
+    g.userData.lb.show=false;return g});
+  if(L.step>0)RX_GOOD.forEach(function(k){
+    b2Lbl(L,V.bonds[k].position.clone().add(new T.Vector3(0,-6,7)),'<b>ammidico</b>','lp-mk s')});
   rx9Paint(L)},
  view:function(L){var el=L.S&&L.S.el,w=el?el.clientWidth:1000,h=el?(el.clientHeight||1):700;
-  /* la molecola e' larga ~190: la distanza che la fa stare dentro, in larghezza e in altezza */
   var fov=32*Math.PI/180,ar=Math.max(.4,w/h);
-  var dW=(200/2)/Math.tan(fov/2)/ar, dH=(150/2)/Math.tan(fov/2);
-  var d=Math.max(210,Math.max(dW,dH)*1.06);
-  return [[0,-d*.62,d*.80],[0,6,20]]},
+  /* su schermo stretto inquadro piu' da vicino: i legami devono restare toccabili */
+  var pad=w<560?0.80:1.0;
+  var dW=(104*pad/2)/Math.tan(fov/2)/ar,dH=(78*pad/2)/Math.tan(fov/2);
+  var d=Math.max(120,Math.max(dW,dH)*1.08);
+  return [[0,-d*.34,d*.94],[0,0,0]]},
  down:rx9Down,move:rx9Move,
  up:function(L,e,was,tap){rx9Up(L)},
  leave:function(L){rx9Up(L)},
  tick:function(L,dt,t){var V=L.v;
   /* il legame che ha retto trema: si vede che non ha ceduto */
-  if(V.shake!=null){var m=V.sc[V.shake],k=(performance.now()-V.shakeT)/420;
-   if(m){if(k>=1){m.position.x=m.userData.mp.x;V.shake=null}
-    else m.position.x=m.userData.mp.x+Math.sin(k*Math.PI*6)*2.6*(1-k)}else V.shake=null}},
+  if(V.shake!=null){var cy=V.bonds[V.shake],k=(performance.now()-V.shakeT)/420;
+   if(cy){if(k>=1){cy.position.x=cy.userData.hx;V.shake=null}
+    else cy.position.x=cy.userData.hx+Math.sin(k*Math.PI*6)*1.8*(1-k)}else V.shake=null}},
  tools:function(L){var t=[];
   if(L.step===2)t.push({ic:'cpu',t:'Fai partire la ricerca',fn:function(X){rx9Race(X)},on:!!L.v.race});
   return t},
  extra:function(L){var V=L.v,h='';
   if(L.step===0){
-   h='<ol class="b2-list">'+RX_GOOD.map(function(g,k){var got=V.cut.indexOf(g)>=0;
-     return '<li class="'+(got?'ok':'')+'"><b>'+(k+1)+'</b><span>'+(got?RX_PZ[RX_B[g].p][0]:'pezzo ancora attaccato')+'</span><em>'+(got?'staccato':'—')+'</em></li>'}).join('')+'</ol>'+
+   h='<ol class="b2-list">'+RX_GOOD.map(function(k,n){var got=V.cut.indexOf(k)>=0;
+     return '<li class="'+(got?'ok':'')+'"><b>'+(n+1)+'</b><span>'+(got?RX_CUTS[k].n:'pezzo ancora attaccato')+'</span><em>'+(got?'staccato':'—')+'</em></li>'}).join('')+'</ol>'+
      '<p class="b2-note">Tentativi: <b>'+V.tries+'</b> · legami che hanno retto: <b>'+V.miss.length+'</b>.</p>'}
-  if(L.step===1)h='<p class="b2-note">Senza la regola vi sono serviti <b>'+(V.blind||0)+' tentativi</b>. Con la regola ne bastano <b>4</b>.</p>';
-  if(L.step===2){var mine=V.blind||0,sm=V.smart||4;
+  if(L.step===1)h='<p class="b2-note">Senza la regola vi sono serviti <b>'+(V.blind||0)+' tentativi</b>. Con la regola ne bastano <b>3</b>.</p>';
+  if(L.step===2){var mine=V.blind||0,sm=V.smart||3;
    h='<ol class="b2-list">'+
      '<li><b>1</b><span>Voi, a tentativi</span><em>'+mine+'</em></li>'+
      '<li><b>2</b><span>Voi, con la regola di Corey</span><em>'+sm+'</em></li>'+
@@ -9524,11 +9601,11 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
    if(V.rows&&V.rows.length)h+='<ol class="b2-list" style="margin-top:.5em">'+V.rows.map(function(r,k){
      return '<li class="'+(r.ok?'ok':'no')+'"><b>'+(k+1)+'</b><span>'+r.t+' <small>· '+r.w+'</small></span><em>'+(r.ok?'tiene':'scarta')+'</em></li>'}).join('')+'</ol>';
    h+=V.raceDone
-     ?'<p class="b2-note">Ha tenuto <b>gli stessi 4 legami</b> che avete trovato voi, e scartato gli altri perché <b>nessuno li ha mai saputi ricucire</b>. Non è più brava: è più veloce e ha più memoria. Pezzi da comprare: <b>'+PX_AI.cost+' €</b>.</p>'
-     :'<p class="b2-note">Ogni riga è una strada provata: la scarta se nessuno l’ha mai fatta funzionare.</p>'}
+     ?'<p class="b2-note">Ha tenuto <b>gli stessi legami</b> che avete trovato voi, e scartato gli altri perche’ <b>nessuno li ha mai saputi ricucire</b>. Non e’ piu’ brava: e’ piu’ veloce e ha piu’ memoria.</p>'
+     :'<p class="b2-note">Ogni riga e’ una strada provata: la scarta se nessuno l’ha mai fatta funzionare.</p>'}
   return h},
- stars:function(L){var sm=L.v.smart||9;return sm<=4?3:sm<=6?2:1},
- medal:function(L){return (L.v.smart||9)<=4?['forbice']:[]}};
+ stars:function(L){var sm=L.v.smart||9;return sm<=3?3:sm<=5?2:1},
+ medal:function(L){return (L.v.smart||9)<=3?['forbice']:[]}};
 
 if(!VOTE_ROOM&&!AG_ROOM&&!DR_ROOM&&!GT_ROOM&&!PA_ROOM&&!ST_ROOM&&!ET_ROOM&&!NW_ROOM){document.body.classList.add('sk-lab');glInit();gmInit();lpInit();lecInit();try{b2Lv(TG_L)}catch(e){console.error(e)}try{b2Lv(CV_L)}catch(e){console.error(e)}try{b2Lv(MP_L)}catch(e){console.error(e)}try{b2Lv(PL_L)}catch(e){console.error(e)}try{b2Lv(LB_L)}catch(e){console.error(e)}try{b2Lv(AT_L)}catch(e){console.error(e)}try{b2Lv(AFG_L)}catch(e){console.error(e)}try{b2Lv(RX_L)}catch(e){console.error(e)}gsInit('lab');}
 /* /B2:JS */
