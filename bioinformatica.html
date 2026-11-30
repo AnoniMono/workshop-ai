@@ -3496,12 +3496,19 @@ html.clpc .cl-chip{display:none!important}
 .lec-fig .at-view svg{max-height:22vh}
 .lec-fig .at-cap{display:block;margin:.6em 0 0;font:400 .78rem/1.4 var(--ff-body);color:#5A5A5A;text-align:center}
 .lec-fig .at-view p{color:#3A3A3A}
-/* la forbice del livello 9: sta sul legame e si "chiude" mentre si trascina */
-.rx-cut{position:absolute;left:0;top:0;translate:-50% -50%;display:flex;align-items:center;gap:.35em;
-  padding:.3em .5em;border-radius:999px;background:#C9342B;border:2px solid #fff;
-  box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none;z-index:6}
-.rx-cut .ic{width:1.15em;height:1.15em;color:#fff}
-.rx-cut i{display:block;height:5px;width:0;min-width:5px;border-radius:999px;background:#FFD36A;transition:width .06s linear}
+/* le forbici del livello 9: una su ogni legame ancora intero.
+   Piccole e discrete finche' non le prendi; quella in uso si ingrandisce e si riempie. */
+.rx-cut{position:absolute;left:0;top:0;translate:-50% -50%;display:flex;align-items:center;gap:.25em;
+  padding:.18em .3em;border-radius:999px;background:#C9342B;border:2px solid #fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);pointer-events:none;z-index:6;opacity:.92;
+  transition:padding .12s ease,opacity .12s ease}
+.rx-cut .ic{width:.82em;height:.82em;color:#fff}
+.rx-cut i{display:none}
+.rx-cut.amm{background:#E06A10}
+.rx-cut.hold{padding:.3em .5em;gap:.35em;opacity:1;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.rx-cut.hold .ic{width:1.15em;height:1.15em}
+.rx-cut.hold i{display:block;height:5px;width:0;min-width:5px;border-radius:999px;
+  background:#FFD36A;transition:width .06s linear}
 .rx-cut.on{background:#1F9254}
 
 /* SK:LAB - module 2 game skin: the Siena drug-discovery lab, two rooms.
@@ -4450,16 +4457,6 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
   </div>
 </section>
 
-<!-- PAUSA -->
-<section class="slide dark s-cover pz2" data-section="Pausa">
-  <div class="pz2-main">
-    <svg class="ic pz2-ic" aria-hidden="true"><use href="#i-coffee"/></svg>
-    <h2 class="pz2-h">Pausa</h2>
-    <p class="pz2-lead">Ci rivediamo tra 15 minuti.</p>
-  </div>
-  <svg class="cv2-art" viewBox="68 80 574 750" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><defs><linearGradient id="pzG" gradientUnits="userSpaceOnUse" x1="80" y1="0" x2="640" y2="0"><stop offset="0" stop-color="#F9B233"/><stop offset="1" stop-color="#E61873"/></linearGradient></defs><g fill="none" stroke="url(#pzG)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" style="--d:0ms" d="M140 830V560L80 500V300"/><path pathLength="1" style="--d:90ms" d="M190 830V520L150 480V230"/><path pathLength="1" style="--d:180ms" d="M240 830V480L220 460V170"/><path pathLength="1" style="--d:270ms" d="M290 830V430L290 430V100"/><path pathLength="1" style="--d:360ms" d="M340 830V470L360 450V150"/><path pathLength="1" style="--d:450ms" d="M390 830V510L430 470V220"/><path pathLength="1" style="--d:540ms" d="M440 830V550L500 490V290"/><path pathLength="1" style="--d:630ms" d="M490 830V600L570 520V370"/><path pathLength="1" style="--d:720ms" d="M540 830V650L630 560V450"/><circle style="--d:900ms" cx="80" cy="291" r="9"/><circle style="--d:990ms" cx="150" cy="221" r="9"/><circle style="--d:1080ms" cx="220" cy="161" r="9"/><circle style="--d:1170ms" cx="290" cy="91" r="9"/><circle style="--d:1260ms" cx="360" cy="141" r="9"/><circle style="--d:1350ms" cx="430" cy="211" r="9"/><circle style="--d:1440ms" cx="500" cy="281" r="9"/><circle style="--d:1530ms" cx="570" cy="361" r="9"/><circle style="--d:1620ms" cx="630" cy="441" r="9"/></g></svg>
-  <div class="pz2-brand"><div class="brand-lock"><img class="bl-vita" src="img/brand/fondazione-vita-white.png" alt="Fondazione VITA · ITS Nuove Tecnologie della Vita"><i></i><img class="bl-saihub" src="img/brand/fondazione-saihub-white.png" alt="Fondazione SAIHUB"></div></div>
-</section>
 
 <!-- GRAZIE: la chiusura (anche i telefoni dicono grazie) -->
 <section class="slide dark s-cover cv2 gz" data-section="Fine" id="sEND">
@@ -9650,7 +9647,7 @@ var RX_AT=[["C8","C",2.75,4.13,0.05],["C3","C",1.61,2.61,-4.71],["C1","C",-0.12,
 var RX_BO=[[0,8],[0,24],[0,28],[1,19],[1,23],[2,9],[2,26],[2,29],[3,20],[3,25],[3,30],[4,21],[4,27],[4,31],[5,6],[5,8],[6,24],[7,10],[7,25],[8,18],[9,11],[9,25],[10,11],[10,12],[11,12],[12,13],[12,14],[15,22],[16,22],[17,22],[18,19],[19,26],[20,22],[20,27],[21,32],[21,33],[21,34]];
 /* le stesse 35 posizioni, distese in piano come una formula di struttura:
    stessi atomi e stessi legami, ma leggibili e tutti raggiungibili */
-var RX_XY=[[16.95,3.53],[11.08,-8.4],[1.97,-1.81],[-1.45,6.18],[-5.16,-5.45],[11.03,5.25],[12.83,8.45],[-7.87,2.85],[13.08,1.88],[-2.53,-1.51],[-10.73,0.57],[-8.56,-2.03],[-13.1,-2.04],[-15.56,-5.14],[-16.21,0.3],[-9.82,13.16],[-11.39,8.6],[-5.07,13.04],[11.76,-1.81],[9.32,-4.95],[-5.27,5.96],[-3.56,-9.92],[-7.66,9.99],[13.18,-11.18],[16.37,7.44],[-3.22,2.7],[5.33,-4.02],[-5.36,-0.01],[20.17,1.79],[4.26,0.99],[1.51,8.49],[-8.0,-7.55],[0.03,-9.16],[-1.82,-13.38],[-6.53,-12.81]];
+var RX_XY=[[22.45,3.82],[13.92,-9.77],[0.93,-1.96],[-2.8,7.3],[-3.92,-6.95],[14.96,6.81],[17.79,10.5],[-13.42,3.78],[17.26,2.38],[-7.02,-1.65],[-16.15,0.08],[-13.15,-3.01],[-18.58,-3.99],[-19.98,-8.78],[-23.48,-2.76],[-10.79,19.22],[-13.67,13.88],[-4.89,17.81],[14.85,-1.87],[11.37,-5.48],[-6.27,8.43],[-2.13,-13.39],[-8.75,14.58],[15.65,-13.84],[22.12,8.82],[-8.21,3.55],[6.14,-4.26],[-3.8,1.07],[26.4,1.38],[4.07,1.63],[1.55,10.02],[-8.0,-8.95],[2.74,-13.82],[-0.73,-18.49],[-6.42,-16.1]];
 /* i tre tagli che staccano davvero un pezzo (il quarto ammidico e' dentro un anello) */
 var RX_CUTS={6:{n:'Testa reattiva',s:'la punta che blocca l’enzima',e:3},
              9:{n:'Blocco centrale',s:'il raccordo fra le tasche',e:5},
@@ -9662,6 +9659,10 @@ var RX_WHY={C:'carbonio–carbonio: spezzarlo e’ facile, ricucirlo no.',
             F:'il fluoro sta sul carbonio: non e’ li’ che si smonta.',
             O:'e’ un doppio legame con l’ossigeno: non e’ un punto di taglio.',
             N:'e’ un legame C–N, ma senza l’ossigeno accanto: non e’ un’ammide.'};
+/* i soli legami su cui ha senso mettere una forbice: separano la molecola in due
+   pezzi veri (almeno 4 atomi per parte). Gli altri sono rami morti o dentro un anello:
+   mostrarli tutti e 37 seppelliva la molecola sotto le icone. */
+var RX_SHOW=[5,6,8,9,11,12,19,30,31,32,33];
 var RX_DRAG=46;   /* pixel di trascinamento perche' la forbice passi il legame */
 var RX_COL={C:0x3A4150,N:0x2D6FD6,O:0xC0322B,F:0x27A567};
 
@@ -9693,7 +9694,8 @@ function rx9Left(L){return 3-rx9N(L)}
 function rx9Down(L,e){var V=L.v;if(!b2LvCan(L))return false;
   /* si afferra il LEGAME: la forbice (una sola) ci si posa sopra */
   var h=b2Pick(L,e,V.bonds);if(!h||!h.length)return false;
-  var k=h[0].object.userData.k;if(k===undefined||V.cut.indexOf(k)>=0)return false;
+  var k=h[0].object.userData.k;
+  if(k===undefined||V.cut.indexOf(k)>=0||RX_SHOW.indexOf(k)<0)return false;
   /* la corsa si misura in pixel sullo schermo: cosi' il gesto e' lo stesso
      qualunque sia l'inclinazione della vista */
   V.drag={k:k,x0:e.clientX,y0:e.clientY,run:0,fired:0};
@@ -9710,15 +9712,23 @@ function rx9Up(L){var V=L.v,d=V.drag;if(!d)return;
    In HTML e non in 3D: al proiettore si legge sempre, e non finisce mai dietro un atomo. */
 function rx9Hold(L,k,bite){var V=L.v;
   V.hold=(k<0||V.cut.indexOf(k)>=0)?-1:k;V.bite=bite||0;
-  if(V.holdLb){V.holdLb.show=false}
-  if(V.hold<0){b2LvLabels(L);return}
-  var pct=Math.round(V.bite*100);
-  if(!V.holdLb)V.holdLb=b2Lbl(L,V.bonds[k].position.clone(),'','rx-cut');
-  V.holdLb.p=V.bonds[k].position.clone();
-  V.holdLb.h=M3_IC('scissors')+'<i style="width:'+pct+'%"></i>';
-  V.holdLb.c='rx-cut'+(V.bite>=1?' on':'');
-  V.holdLb.show=true;
-  if(V.holdLb.e){V.holdLb.e.className=V.holdLb.c;V.holdLb.e.innerHTML=V.holdLb.h}
+  rx9Marks(L)}
+
+/* una forbice su OGNI legame ancora intero: si vede subito dove si puo' tagliare.
+   Quella che si sta tagliando diventa grande e si riempie mentre si trascina. */
+function rx9Marks(L){var V=L.v;if(!V.bonds||!V.bonds.length)return;
+  V.marks=V.marks||[];
+  RX_SHOW.forEach(function(k){
+    var m=V.marks[k];
+    if(V.cut.indexOf(k)>=0){if(m)m.show=false;return}
+    if(!m){m=V.marks[k]=b2Lbl(L,V.bonds[k].position.clone(),'','rx-cut');m._k=k}
+    m.p=V.bonds[k].position.clone();
+    var on=(V.hold===k),pct=on?Math.round(V.bite*100):0;
+    var good=(L.step>0&&RX_CUTS[k]);
+    m.c='rx-cut'+(on?' hold':'')+(good?' amm':'')+(V.bite>=1&&on?' on':'');
+    m.h=M3_IC('scissors')+(on?'<i style="width:'+pct+'%"></i>':'');
+    m.show=true;
+    if(m.e){m.e.className=m.c;m.e.innerHTML=m.h}});
   b2LvLabels(L)}
 
 /* ---- il taglio ---- */
@@ -9769,7 +9779,7 @@ function rx9Paint(L){var V=L.v;if(!L.S)return;
     cy.material.color.set(miss?0xAEB6C2:(L.step>0&&RX_CUTS[k])?0xF08C2E:0x59616E)});
   V.bits.forEach(function(g){var on=V.cut.indexOf(g.userData.k)>=0;
     g.visible=on;if(g.userData.lb)g.userData.lb.show=on});
-  b2LvLabels(L)}
+  rx9Marks(L)}
 
 /* una forbice vera: due lame incrociate e due anelli per le dita */
 function rx9Scissors(L,k,pos,dir){var T=L.S.T,g=new T.Group();
@@ -9798,7 +9808,7 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
  nextT:'Avanti: il quiz finale',
  steps:[
   {n:'A tentativi',k:'Passo 1 · Senza la regola',h:'Dove si taglia?',
-   p:'Questa e’ la molecola <b>vera</b>: 35 atomi, gli stessi che avete visto nella tasca della Mpro. Grigio il carbonio, blu l’azoto, rosso l’ossigeno, verde il fluoro. Per fabbricarla bisogna staccarne <b>3 pezzi</b> che si comprano gia’ pronti. Su ogni legame c’e’ una <b>forbice</b>: nessuno vi ha detto quali cedono.',
+   p:'Questa e’ la molecola <b>vera</b>: 35 atomi, gli stessi che avete visto nella tasca della Mpro. Grigio il carbonio, blu l’azoto, rosso l’ossigeno, verde il fluoro. Per fabbricarla bisogna staccarne <b>3 pezzi</b> che si comprano gia’ pronti. Le <b>forbici rosse</b> segnano gli <b>11 legami</b> che potrebbero staccare un pezzo: nessuno vi ha detto quali cedono davvero.',
    d:function(L){return 'Trascinate una forbice attraverso il legame. Pezzi staccati: '+rx9N(L)+' di 3 · tentativi: '+L.v.tries+'.'},
    di:'scissors',
    coach:{h:'Si taglia trascinando, non cliccando',p:'Prendete una <b>forbice</b> e trascinatela attraverso il legame, da parte a parte: appoggiarla non basta. Se il legame <b>regge</b>, trema e il pezzo resta attaccato: avete perso un tentativo, e vi dico perche’ non cede. <b>Contateli</b>: e’ esattamente quello che facevano i chimici prima del 1960, per giorni, su carta. Girate la molecola con il mouse per vedere i legami nascosti.'},
@@ -9815,8 +9825,8 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
    di:'cpu',
    coach:{h:'Non e’ magia: e’ velocita’ e memoria',p:'Due motivi, e nessuno e’ «l’AI e’ piu’ intelligente». Primo: prova <b>migliaia di strade al secondo</b>, voi una ogni qualche secondo. Secondo: ha in memoria <b>milioni di reazioni gia’ riuscite</b>, quindi sa subito quali tagli si sanno ricucire. Quello che non sa e’ se la reazione funzionera’ <b>su questa molecola</b>: quello lo dice solo il laboratorio.'},
    key:'1 243 strade in pochi secondi su un portatile. Le tenute sono gli stessi legami ammidici trovati dalla classe. Messaggio: la macchina da’ velocita’ e memoria, la verifica resta umana.'}],
- reset:function(L){L.v={cut:[],miss:[],tries:0,blind:0,smart:0,aiN:0,aiMs:0,race:0,raceDone:0,rows:[],sc:[],bonds:[],bits:[],drag:null,shake:null}},
- build:function(L){var T=L.S.T,V=L.v,K=2.6;   /* K: angstrom -> unita' del banco */
+ reset:function(L){L.v={cut:[],miss:[],tries:0,blind:0,smart:0,aiN:0,aiMs:0,race:0,raceDone:0,rows:[],sc:[],bonds:[],bits:[],marks:[],drag:null,shake:null}},
+ build:function(L){var T=L.S.T,V=L.v,K=2.0;   /* K: angstrom -> unita' del banco */
   if(L.step===1){V.cut=[];V.miss=[]}
   if(L.step===2)V.cut=RX_GOOD.slice();
   /* z e' l'alto nel banco: la molecola si sdraia nel piano x-y, appoggiata sopra */
@@ -9835,20 +9845,20 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
   /* i pezzi staccati, sul ripiano in fondo */
   var ks=Object.keys(RX_CUTS);
   V.bits=ks.map(function(ks2,n){var k=+ks2,g=new T.Group();
-    var m=b2Mesh(L,new T.BoxGeometry(30,16,8),b2Mat(L,0x3FBF7F,{roughness:.5}),[-62+n*62,52,6],true);
+    var m=b2Mesh(L,new T.BoxGeometry(24,13,7),b2Mat(L,0x3FBF7F,{roughness:.5}),[3-46+n*46,47,6],true);
     g.add(m);g.userData.k=k;g.visible=false;L.S.root.add(g);
-    g.userData.lb=b2Lbl(L,new T.Vector3(-62+n*62,52,18),'<b>'+RX_CUTS[k].n+'</b> · '+RX_CUTS[k].e+' €','lp-mk g');
+    g.userData.lb=b2Lbl(L,new T.Vector3(3-46+n*46,47,14),'<b>'+RX_CUTS[k].n+'</b> · '+RX_CUTS[k].e+' €','lp-mk g');
     g.userData.lb.show=false;return g});
   if(L.step>0)RX_GOOD.forEach(function(k){
     b2Lbl(L,V.bonds[k].position.clone().add(new T.Vector3(0,0,9)),'<b>ammidico</b>','lp-mk s')});
-  rx9Paint(L)},
+  V.marks=[];rx9Paint(L)},
  view:function(L){var el=L.S&&L.S.el,w=el?el.clientWidth:1000,h=el?(el.clientHeight||1):700;
   /* la molecola e' larga ~95 e alta ~69, centro x +5: lascio margine per gli attrezzi
      in basso e per la linguetta del diario a destra */
   var fov=32*Math.PI/180,ar=Math.max(.4,w/h),pad=w<560?.88:1;
-  var dW=(124*pad/2)/Math.tan(fov/2)/ar,dH=(86*pad/2)/Math.tan(fov/2);
+  var dW=(128*pad/2)/Math.tan(fov/2)/ar,dH=(112*pad/2)/Math.tan(fov/2);
   var d=Math.max(120,Math.max(dW,dH)*1.04);
-  return [[5,-d*.30,d*.93],[5,0,0]]},
+  return [[3,-d*.30,d*.93],[3,0,0]]},
  down:rx9Down,move:rx9Move,
  up:function(L,e,was,tap){rx9Up(L)},
  leave:function(L){rx9Up(L)},
