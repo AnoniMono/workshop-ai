@@ -9814,6 +9814,13 @@ function rx9Marks(L){var V=L.v;if(!V.bonds||!V.bonds.length)return;
     if(m.e){m.e.className=m.c;m.e.innerHTML=m.h}});
   b2LvLabels(L)}
 
+/* dove sta la forbice quando e' sul banco. Sotto i 700 px va a SINISTRA: in basso
+   a destra del 3D ci sono i pulsanti «Come si fa» e «Vista», che la coprirebbero.
+   Si ricalcola se la finestra cambia misura (tablet girato), finche' non e' in mano. */
+function rx9ToolHome(L){var V=L.v,T=L.S.T;
+  var narrow=L.S.el.clientWidth<700;
+  return new T.Vector3(V.ctr.x+V.rad*(narrow?-0.72:0.72),
+                       V.ctr.y-V.rad*(narrow?0.30:0.46),8)}
 /* la forbice: modello 3D vero (Poly Pizza, CC0), appoggiato sul banco di lato.
    Finche' non arriva si mostra una sagoma, cosi' il livello e' giocabile lo stesso. */
 function rx9Tool(L){var T=L.S.T,g=new T.Group();
@@ -9999,9 +10006,7 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
   V.tool=rx9Tool(L);
   /* su schermo stretto la forbice va a SINISTRA: in basso a destra del 3D ci sono
      i pulsanti «Come si fa» e «Vista», che la coprirebbero */
-  var narrow=L.S.el.clientWidth<700;
-  V.toolHome=new T.Vector3(V.ctr.x+V.rad*(narrow?-0.72:0.72),
-                           V.ctr.y-V.rad*(narrow?0.30:0.46),8);
+  V.toolHome=rx9ToolHome(L);V.toolW=L.S.el.clientWidth;
   V.tool.position.copy(V.toolHome);V.tool.rotation.set(0,0,-0.35);
   V.armed=false;
   V.toolLb=b2Lbl(L,V.toolHome.clone().add(new T.Vector3(0,0,13)),'<b>Prendete la forbice</b>','lp-mk s');
@@ -10026,6 +10031,12 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
   /* la molecola e' ripiegata su se stessa: girando piano scopre a turno gli atomi
      nascosti. Si ferma appena si prende la forbice, per non far inseguire un
      bersaglio in movimento, e resta ferma per tutto il resto del livello. */
+  /* finestra ridimensionata (tablet girato): la forbice torna al posto giusto,
+     ma solo finche' nessuno l'ha ancora presa */
+  if(V.tool&&!V.armed&&L.S.el.clientWidth!==V.toolW){
+    V.toolW=L.S.el.clientWidth;V.toolHome=rx9ToolHome(L);
+    V.tool.position.copy(V.toolHome);
+    if(V.toolLb)V.toolLb.p=V.toolHome.clone().add(new L.S.T.Vector3(0,0,13))}
   if(V.mol&&!V.armed&&!V.drag&&!L.done&&!B2_REDUCE){
     V.spin=(V.spin||0)+dt*0.22;V.mol.rotation.z=V.spin}
   /* il legame che ha retto trema: si vede che non ha ceduto */
