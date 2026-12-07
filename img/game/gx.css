@@ -1,0 +1,122 @@
+/* GX: game experience layer, on top of the game shell (gs.css). Module 3, approved 2026-12-07.
+   Rules: fixed zones (objective bar on top, score top right, scene left, bench right), ONE instruction,
+   ONE highlighted target, every decision in a centred dialog (never inside a scrolling panel),
+   two typefaces only (Manrope, JetBrains Mono), orange only for "do this". Started by gxInit(). */
+body.gx{
+  --gx-ink:#14161B;--gx-ink2:#1F2229;--gx-line:rgba(255,255,255,.12);--gx-txt:#F3F1EC;--gx-soft:#AEB3BD;
+  --gx-or:#FF8A3D;--gx-or-ink:#1A0D02;--gx-ok:#3DBE6B;--gx-no:#E5484D;--gx-paper:#F7F5F0;--gx-paper-ink:#16181D;
+  --gx-sans:'Manrope',system-ui,sans-serif;--gx-mono:'JetBrains Mono',ui-monospace,monospace;
+  --gx-pw:clamp(360px,29vw,470px);
+  /* the deck's decorative faces fall back to the two house faces */
+  --hand:var(--gx-sans);--o-fb:var(--gx-sans);--o-fc:var(--gx-sans);--o-fm:var(--gx-mono);
+}
+
+/* ================= zones ================= */
+body.gs.gx section.gs-play{grid-template-columns:minmax(0,1fr) var(--gx-pw)!important;grid-template-rows:auto minmax(0,1fr) var(--gs-nav)!important;background:#15161A!important}
+body.gs.gx section.gs-play.gs-shut{--gs-pw:var(--gx-pw)}
+body.gs.gx .gs-play > .ux-hd{grid-area:1/1/2/3!important;align-items:stretch!important;gap:10px!important;padding:10px 12px!important}
+/* the old title plate and the dialogue box stay in the page (the regia keeps writing into them) but are not shown:
+   the objective bar reads them */
+body.gs.gx .gs-play > .ux-hd > .gx-old{display:none!important}
+body.gs.gx .gs-play > .qd{display:none!important}
+body.gs.gx .gs-tab{display:none!important}
+body.gs.gx .gs-scene{grid-area:2/1/3/2!important;padding:0 0 10px 12px!important}
+body.gs.gx .gs-scene > .gs-view{border-radius:8px!important;overflow:hidden}
+body.gs.gx .gs-panel{grid-area:2/2/3/3!important;display:block!important}
+body.gs.gx .gs-play > :not(.ux-hd):not(.qd):not(.gs-box){grid-area:2/1/3/2!important}
+
+/* ================= 1 · the objective bar ================= */
+body.gs.gx .gs-play > .ux-hd > div.gx-obj{border:1px solid var(--gx-line)!important;border-image:none!important;filter:none!important;max-width:none!important;margin:0!important;background:var(--gx-ink)!important;padding:12px 18px 12px 12px!important;flex:1 1 auto!important;width:auto!important}
+.gx-obj{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:16px;padding:12px 18px 12px 12px;
+  background:var(--gx-ink);border:1px solid var(--gx-line);border-radius:10px;color:var(--gx-txt);font-family:var(--gx-sans)}
+.gx-av{flex:none;width:60px;height:60px;border-radius:50%;background:#2A2E38 center/120% no-repeat;background-image:url(img/game/chars/rita-head.png)}
+.gx-av.giulia{background-image:url(img/game/chars/giulia-head.png)}
+.gx-av.ai{background-image:url(img/game/chars/ai-head.png)}
+.gx-tx{min-width:0;flex:1}
+.gx-k{margin:0 0 6px;display:flex;align-items:center;gap:12px;font:600 12px/1 var(--gx-mono);color:var(--gx-soft);white-space:nowrap}
+.gx-k b{color:var(--gx-txt);font-weight:700}
+.gx-k .gx-who{color:var(--gx-or)}
+.gx-f{display:flex;gap:3px}.gx-f i{width:16px;height:5px;border-radius:3px;background:#3A3E48}.gx-f i.ok{background:var(--gx-ok)}.gx-f i.on{background:var(--gx-or)}
+.gx-c{margin:0;font:800 clamp(17px,1.45vw,25px)/1.2 var(--gx-sans);letter-spacing:-.01em;color:var(--gx-txt);height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gx-s{margin:5px 0 0;font:500 clamp(13px,.95vw,15.5px)/1.4 var(--gx-sans);color:var(--gx-soft);height:1.4em;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+/* the bar sits above the 3D: its height never depends on the text, or the canvas moves under the cursor mid-gesture */
+.gx-k{height:12px}
+.gx-st{flex:none;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:120px;padding-left:16px;border-left:1px solid var(--gx-line);font:600 12px/1 var(--gx-mono);color:var(--gx-soft)}
+.gx-st i{display:block;height:5px;border-radius:3px;background:#3A3E48;overflow:hidden}.gx-st i b{display:block;height:100%;background:var(--gx-or);transition:width .4s ease}
+.gx-obj.wait .gx-c{color:var(--gx-soft)}
+.gx-obj.fin .gx-c::before{content:'';display:inline-block;width:.55em;height:.55em;margin-right:.4em;border-radius:50%;background:var(--gx-ok);vertical-align:.1em}
+@keyframes gxIn{from{transform:translateY(-4px);opacity:.3}}
+.gx-obj.new .gx-c{animation:gxIn .35s ease-out}
+@media (prefers-reduced-motion:reduce){.gx-obj.new .gx-c{animation:none}.gx-st i b{transition:none}}
+
+/* ================= 2 · the score, top right, dark ================= */
+body.gs.gx .gs-play .gm-slot{border:1px solid var(--gx-line)!important;border-image:none!important;background:var(--gx-ink)!important;filter:none!important;
+  border-radius:10px!important;padding:8px 12px!important;width:auto!important;max-width:var(--gx-pw);align-self:stretch;display:flex;align-items:center}
+body.gs.gx .gm-hud,body.gs.gx .gm-hb b,body.gs.gx .gm-ct{color:var(--gx-txt)!important;font-family:var(--gx-mono)!important;font-weight:700!important}
+body.gs.gx .gm-hb em{color:var(--gx-soft)!important;font-family:var(--gx-mono)!important;font-style:normal}
+body.gs.gx .gm-bar{background:#3A3E48!important;box-shadow:none!important;height:6px!important}
+body.gs.gx .gm-bar::after{background:var(--gx-or)!important}
+body.gs.gx .gm-ct .ic{color:var(--gx-or)!important}
+body.gs.gx .gm-lbb{border:0!important;border-image:none!important;background:#2A2E38!important;color:var(--gx-txt)!important;font-family:var(--gx-sans)!important;font-weight:700!important;border-radius:8px!important;padding:0 12px!important;min-height:44px}
+body.gs.gx .gm-lbb .ic,body.gs.gx .gm-lbb span{color:var(--gx-txt)!important}
+
+/* ================= 3 · the bench (right column): a plain sheet, no plate ================= */
+body.gs.gx .gs-panel{border:1px solid rgba(0,0,0,.08)!important;border-image:none!important;filter:none!important;background:var(--gx-paper)!important;
+  border-radius:10px!important;padding:16px 18px!important;margin:0 12px 10px 10px!important;color:var(--gx-paper-ink)!important}
+body.gs.gx .gs-panel h3,body.gs.gx .gs-panel h4{font-family:var(--gx-sans)!important;font-weight:800!important;letter-spacing:-.01em!important;font-style:normal!important}
+
+/* ================= 4 · one target: solid orange, not dashed yellow ================= */
+body.gx .qd-tg,body.gx.sk-off .qd-tg{outline:3px solid var(--gx-or)!important;outline-offset:3px!important;border-radius:6px}
+@media (prefers-reduced-motion:no-preference){body.gx .qd-tg,body.gx.sk-off .qd-tg{animation:gxTg 1.8s ease-in-out infinite!important}}
+@keyframes gxTg{50%{outline-offset:7px;outline-color:rgba(255,138,61,.45)}}
+
+/* ================= 5 · decisions: a dialog in the middle ================= */
+.gx-dlg{position:fixed;inset:0 0 var(--gs-nav,60px) 0;z-index:58;display:grid;place-items:center;padding:24px;background:rgba(8,9,12,.62);font-family:var(--gx-sans)}
+.gx-dlg[hidden]{display:none}
+.gx-box{width:min(680px,100%);max-height:100%;overflow:auto;background:var(--gx-ink);color:var(--gx-txt);border:1px solid var(--gx-line);border-radius:14px;padding:24px 26px 20px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.gx-dk{margin:0 0 10px;font:600 13px/1 var(--gx-mono);color:var(--gx-or)}
+.gx-q,.gx-q *{color:inherit}
+.gx-q{font-size:17px;line-height:1.5}
+.gx-q > *{background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;outline:0!important}
+.gx-q .bb-k,.gx-q .e1-k,.gx-q .e1-qq,.gx-q .bb-q,.gx-q > * > h3:first-child{display:none!important}
+.gx-h{margin:0 0 16px;font:800 clamp(20px,1.9vw,28px)/1.18 var(--gx-sans);letter-spacing:-.015em;color:var(--gx-txt)}
+.gx-q .e1-qq .ic{display:none}
+.gx-q ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:gx}
+.gx-q li{margin:0;padding:0}
+.gx-q ul button,.gx-q .gm-opts button,.gx-q .bb-row button{all:unset;counter-increment:gx;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 16px;
+  border-radius:10px;background:#22252D;border:1px solid #343844;font:700 17px/1.3 var(--gx-sans);color:var(--gx-txt)}
+.gx-q ul button::before,.gx-q .gm-opts button::before,.gx-q .bb-row button::before{content:counter(gx,upper-alpha);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:#343844;font:700 15px/1 var(--gx-mono)}
+.gx-q button .ic{display:none}
+.gx-q button:hover:not([disabled]),.gx-q button:focus-visible{border-color:var(--gx-or);background:#2B2420;outline:none}
+.gx-q button.ok{border-color:var(--gx-ok);background:rgba(61,190,107,.14)}
+.gx-q button.ok::before{background:var(--gx-ok);color:#06210F}
+.gx-q button.no,.gx-q button.ko{border-color:var(--gx-no);background:rgba(229,72,77,.1);opacity:.75;cursor:default}
+.gx-q button.no::before,.gx-q button.ko::before{background:var(--gx-no)}
+.gx-q button[disabled]:not(.ok){opacity:.5;cursor:default}
+.gx-q .gm-opts{display:grid;gap:10px;counter-reset:gx}
+.gx-q .bb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;counter-reset:gx;margin:0}
+.gx-q .e1-y,.gx-q p:not(.e1-qq):not(.bb-q){margin:14px 0 0;font:500 16px/1.5 var(--gx-sans);color:var(--gx-soft)!important}
+.gx-ft{margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gx-ft .gx-sp{flex:1}
+.gx-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:700 15px/1 var(--gx-sans);background:#2A2E38;color:var(--gx-txt)}
+.gx-b[hidden]{display:none}
+.gx-b.go{background:var(--gx-or);color:var(--gx-or-ink)}
+.gx-b:focus-visible{outline:3px solid var(--gx-or);outline-offset:2px}
+/* the dialog folded away, to look at the scene */
+.gx-dlg.peek{background:none;pointer-events:none;place-items:end center;padding-bottom:16px}
+.gx-dlg.peek .gx-box{display:none}
+.gx-chip{display:none}
+.gx-dlg.peek .gx-chip{display:inline-flex;pointer-events:auto}
+@media (prefers-reduced-motion:no-preference){.gx-box{animation:gxPop .22s cubic-bezier(.2,.8,.2,1)}@keyframes gxPop{from{transform:translateY(8px) scale(.98);opacity:0}}}
+
+/* ================= small screens: the bench goes under the scene ================= */
+@media (max-width:1000px){
+  body.gs.gx section.gs-play{grid-template-columns:1fr!important;grid-template-rows:auto minmax(46vh,1fr) auto var(--gs-nav)!important;overflow:auto}
+  body.gs.gx .gs-scene{grid-area:2/1/3/2!important;padding:0 12px 10px!important}
+  body.gs.gx .gs-panel{grid-area:3/1/4/2!important;margin:0 12px 10px!important}
+  body.gs.gx .gs-play > .ux-hd{flex-wrap:wrap}
+  .gx-st{display:none}
+  .gx-c{font-size:16px;height:4.8em;-webkit-line-clamp:4}
+  .gx-s{display:none}
+  .gx-av{width:44px;height:44px}
+}

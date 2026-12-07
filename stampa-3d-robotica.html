@@ -5324,6 +5324,128 @@ body.gs-lab .room-pc .gm-slot :not(.gm-lbb):not(.gm-lbb *){color:var(--gs-ink)!i
   /* the portrait is enough on a phone: the name goes */
   body.gs .qd-who > :not(.qd-av){display:none!important}
 }
+/* GX: game experience layer, on top of the game shell (gs.css). Module 3, approved 2026-12-07.
+   Rules: fixed zones (objective bar on top, score top right, scene left, bench right), ONE instruction,
+   ONE highlighted target, every decision in a centred dialog (never inside a scrolling panel),
+   two typefaces only (Manrope, JetBrains Mono), orange only for "do this". Started by gxInit(). */
+body.gx{
+  --gx-ink:#14161B;--gx-ink2:#1F2229;--gx-line:rgba(255,255,255,.12);--gx-txt:#F3F1EC;--gx-soft:#AEB3BD;
+  --gx-or:#FF8A3D;--gx-or-ink:#1A0D02;--gx-ok:#3DBE6B;--gx-no:#E5484D;--gx-paper:#F7F5F0;--gx-paper-ink:#16181D;
+  --gx-sans:'Manrope',system-ui,sans-serif;--gx-mono:'JetBrains Mono',ui-monospace,monospace;
+  --gx-pw:clamp(360px,29vw,470px);
+  /* the deck's decorative faces fall back to the two house faces */
+  --hand:var(--gx-sans);--o-fb:var(--gx-sans);--o-fc:var(--gx-sans);--o-fm:var(--gx-mono);
+}
+
+/* ================= zones ================= */
+body.gs.gx section.gs-play{grid-template-columns:minmax(0,1fr) var(--gx-pw)!important;grid-template-rows:auto minmax(0,1fr) var(--gs-nav)!important;background:#15161A!important}
+body.gs.gx section.gs-play.gs-shut{--gs-pw:var(--gx-pw)}
+body.gs.gx .gs-play > .ux-hd{grid-area:1/1/2/3!important;align-items:stretch!important;gap:10px!important;padding:10px 12px!important}
+/* the old title plate and the dialogue box stay in the page (the regia keeps writing into them) but are not shown:
+   the objective bar reads them */
+body.gs.gx .gs-play > .ux-hd > .gx-old{display:none!important}
+body.gs.gx .gs-play > .qd{display:none!important}
+body.gs.gx .gs-tab{display:none!important}
+body.gs.gx .gs-scene{grid-area:2/1/3/2!important;padding:0 0 10px 12px!important}
+body.gs.gx .gs-scene > .gs-view{border-radius:8px!important;overflow:hidden}
+body.gs.gx .gs-panel{grid-area:2/2/3/3!important;display:block!important}
+body.gs.gx .gs-play > :not(.ux-hd):not(.qd):not(.gs-box){grid-area:2/1/3/2!important}
+
+/* ================= 1 · the objective bar ================= */
+body.gs.gx .gs-play > .ux-hd > div.gx-obj{border:1px solid var(--gx-line)!important;border-image:none!important;filter:none!important;max-width:none!important;margin:0!important;background:var(--gx-ink)!important;padding:12px 18px 12px 12px!important;flex:1 1 auto!important;width:auto!important}
+.gx-obj{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:16px;padding:12px 18px 12px 12px;
+  background:var(--gx-ink);border:1px solid var(--gx-line);border-radius:10px;color:var(--gx-txt);font-family:var(--gx-sans)}
+.gx-av{flex:none;width:60px;height:60px;border-radius:50%;background:#2A2E38 center/120% no-repeat;background-image:url(img/game/chars/rita-head.png)}
+.gx-av.giulia{background-image:url(img/game/chars/giulia-head.png)}
+.gx-av.ai{background-image:url(img/game/chars/ai-head.png)}
+.gx-tx{min-width:0;flex:1}
+.gx-k{margin:0 0 6px;display:flex;align-items:center;gap:12px;font:600 12px/1 var(--gx-mono);color:var(--gx-soft);white-space:nowrap}
+.gx-k b{color:var(--gx-txt);font-weight:700}
+.gx-k .gx-who{color:var(--gx-or)}
+.gx-f{display:flex;gap:3px}.gx-f i{width:16px;height:5px;border-radius:3px;background:#3A3E48}.gx-f i.ok{background:var(--gx-ok)}.gx-f i.on{background:var(--gx-or)}
+.gx-c{margin:0;font:800 clamp(17px,1.45vw,25px)/1.2 var(--gx-sans);letter-spacing:-.01em;color:var(--gx-txt);height:2.4em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gx-s{margin:5px 0 0;font:500 clamp(13px,.95vw,15.5px)/1.4 var(--gx-sans);color:var(--gx-soft);height:1.4em;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+/* the bar sits above the 3D: its height never depends on the text, or the canvas moves under the cursor mid-gesture */
+.gx-k{height:12px}
+.gx-st{flex:none;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:120px;padding-left:16px;border-left:1px solid var(--gx-line);font:600 12px/1 var(--gx-mono);color:var(--gx-soft)}
+.gx-st i{display:block;height:5px;border-radius:3px;background:#3A3E48;overflow:hidden}.gx-st i b{display:block;height:100%;background:var(--gx-or);transition:width .4s ease}
+.gx-obj.wait .gx-c{color:var(--gx-soft)}
+.gx-obj.fin .gx-c::before{content:'';display:inline-block;width:.55em;height:.55em;margin-right:.4em;border-radius:50%;background:var(--gx-ok);vertical-align:.1em}
+@keyframes gxIn{from{transform:translateY(-4px);opacity:.3}}
+.gx-obj.new .gx-c{animation:gxIn .35s ease-out}
+@media (prefers-reduced-motion:reduce){.gx-obj.new .gx-c{animation:none}.gx-st i b{transition:none}}
+
+/* ================= 2 · the score, top right, dark ================= */
+body.gs.gx .gs-play .gm-slot{border:1px solid var(--gx-line)!important;border-image:none!important;background:var(--gx-ink)!important;filter:none!important;
+  border-radius:10px!important;padding:8px 12px!important;width:auto!important;max-width:var(--gx-pw);align-self:stretch;display:flex;align-items:center}
+body.gs.gx .gm-hud,body.gs.gx .gm-hb b,body.gs.gx .gm-ct{color:var(--gx-txt)!important;font-family:var(--gx-mono)!important;font-weight:700!important}
+body.gs.gx .gm-hb em{color:var(--gx-soft)!important;font-family:var(--gx-mono)!important;font-style:normal}
+body.gs.gx .gm-bar{background:#3A3E48!important;box-shadow:none!important;height:6px!important}
+body.gs.gx .gm-bar::after{background:var(--gx-or)!important}
+body.gs.gx .gm-ct .ic{color:var(--gx-or)!important}
+body.gs.gx .gm-lbb{border:0!important;border-image:none!important;background:#2A2E38!important;color:var(--gx-txt)!important;font-family:var(--gx-sans)!important;font-weight:700!important;border-radius:8px!important;padding:0 12px!important;min-height:44px}
+body.gs.gx .gm-lbb .ic,body.gs.gx .gm-lbb span{color:var(--gx-txt)!important}
+
+/* ================= 3 · the bench (right column): a plain sheet, no plate ================= */
+body.gs.gx .gs-panel{border:1px solid rgba(0,0,0,.08)!important;border-image:none!important;filter:none!important;background:var(--gx-paper)!important;
+  border-radius:10px!important;padding:16px 18px!important;margin:0 12px 10px 10px!important;color:var(--gx-paper-ink)!important}
+body.gs.gx .gs-panel h3,body.gs.gx .gs-panel h4{font-family:var(--gx-sans)!important;font-weight:800!important;letter-spacing:-.01em!important;font-style:normal!important}
+
+/* ================= 4 · one target: solid orange, not dashed yellow ================= */
+body.gx .qd-tg,body.gx.sk-off .qd-tg{outline:3px solid var(--gx-or)!important;outline-offset:3px!important;border-radius:6px}
+@media (prefers-reduced-motion:no-preference){body.gx .qd-tg,body.gx.sk-off .qd-tg{animation:gxTg 1.8s ease-in-out infinite!important}}
+@keyframes gxTg{50%{outline-offset:7px;outline-color:rgba(255,138,61,.45)}}
+
+/* ================= 5 · decisions: a dialog in the middle ================= */
+.gx-dlg{position:fixed;inset:0 0 var(--gs-nav,60px) 0;z-index:58;display:grid;place-items:center;padding:24px;background:rgba(8,9,12,.62);font-family:var(--gx-sans)}
+.gx-dlg[hidden]{display:none}
+.gx-box{width:min(680px,100%);max-height:100%;overflow:auto;background:var(--gx-ink);color:var(--gx-txt);border:1px solid var(--gx-line);border-radius:14px;padding:24px 26px 20px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.gx-dk{margin:0 0 10px;font:600 13px/1 var(--gx-mono);color:var(--gx-or)}
+.gx-q,.gx-q *{color:inherit}
+.gx-q{font-size:17px;line-height:1.5}
+.gx-q > *{background:none!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;outline:0!important}
+.gx-q .bb-k,.gx-q .e1-k,.gx-q .e1-qq,.gx-q .bb-q,.gx-q > * > h3:first-child{display:none!important}
+.gx-h{margin:0 0 16px;font:800 clamp(20px,1.9vw,28px)/1.18 var(--gx-sans);letter-spacing:-.015em;color:var(--gx-txt)}
+.gx-q .e1-qq .ic{display:none}
+.gx-q ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:gx}
+.gx-q li{margin:0;padding:0}
+.gx-q ul button,.gx-q .gm-opts button,.gx-q .bb-row button{all:unset;counter-increment:gx;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:14px;min-height:56px;padding:10px 16px;
+  border-radius:10px;background:#22252D;border:1px solid #343844;font:700 17px/1.3 var(--gx-sans);color:var(--gx-txt)}
+.gx-q ul button::before,.gx-q .gm-opts button::before,.gx-q .bb-row button::before{content:counter(gx,upper-alpha);flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:#343844;font:700 15px/1 var(--gx-mono)}
+.gx-q button .ic{display:none}
+.gx-q button:hover:not([disabled]),.gx-q button:focus-visible{border-color:var(--gx-or);background:#2B2420;outline:none}
+.gx-q button.ok{border-color:var(--gx-ok);background:rgba(61,190,107,.14)}
+.gx-q button.ok::before{background:var(--gx-ok);color:#06210F}
+.gx-q button.no,.gx-q button.ko{border-color:var(--gx-no);background:rgba(229,72,77,.1);opacity:.75;cursor:default}
+.gx-q button.no::before,.gx-q button.ko::before{background:var(--gx-no)}
+.gx-q button[disabled]:not(.ok){opacity:.5;cursor:default}
+.gx-q .gm-opts{display:grid;gap:10px;counter-reset:gx}
+.gx-q .bb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;counter-reset:gx;margin:0}
+.gx-q .e1-y,.gx-q p:not(.e1-qq):not(.bb-q){margin:14px 0 0;font:500 16px/1.5 var(--gx-sans);color:var(--gx-soft)!important}
+.gx-ft{margin-top:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gx-ft .gx-sp{flex:1}
+.gx-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font:700 15px/1 var(--gx-sans);background:#2A2E38;color:var(--gx-txt)}
+.gx-b[hidden]{display:none}
+.gx-b.go{background:var(--gx-or);color:var(--gx-or-ink)}
+.gx-b:focus-visible{outline:3px solid var(--gx-or);outline-offset:2px}
+/* the dialog folded away, to look at the scene */
+.gx-dlg.peek{background:none;pointer-events:none;place-items:end center;padding-bottom:16px}
+.gx-dlg.peek .gx-box{display:none}
+.gx-chip{display:none}
+.gx-dlg.peek .gx-chip{display:inline-flex;pointer-events:auto}
+@media (prefers-reduced-motion:no-preference){.gx-box{animation:gxPop .22s cubic-bezier(.2,.8,.2,1)}@keyframes gxPop{from{transform:translateY(8px) scale(.98);opacity:0}}}
+
+/* ================= small screens: the bench goes under the scene ================= */
+@media (max-width:1000px){
+  body.gs.gx section.gs-play{grid-template-columns:1fr!important;grid-template-rows:auto minmax(46vh,1fr) auto var(--gs-nav)!important;overflow:auto}
+  body.gs.gx .gs-scene{grid-area:2/1/3/2!important;padding:0 12px 10px!important}
+  body.gs.gx .gs-panel{grid-area:3/1/4/2!important;margin:0 12px 10px!important}
+  body.gs.gx .gs-play > .ux-hd{flex-wrap:wrap}
+  .gx-st{display:none}
+  .gx-c{font-size:16px;height:4.8em;-webkit-line-clamp:4}
+  .gx-s{display:none}
+  .gx-av{width:44px;height:44px}
+}
 /* MC: Martina Cesarini brand layer for the workshop decks (brand identity v1.0).
    Covers (.mc-cover) and the bottom bar (#nav). Paths are relative to the deck HTML.
    Fonts: Manrope (titles, text) + JetBrains Mono (labels, numbers); mc.js adds the link. */
@@ -5723,7 +5845,7 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
   <span id="section-label"></span>
   <span class="nav-cr">© 2026 Martina Cesarini</span>
   <span class="brand-nav"><img src="img/brand/fondazione-vita-white.png" alt="Fondazione VITA"><i></i><img class="bn-s" src="img/brand/fondazione-saihub-wordmark-white.png" alt="Fondazione SAIHUB"></span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
   <button class="hide-sm" onclick="toggleFs()" title="Schermo intero" aria-label="Schermo intero"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 
@@ -14641,6 +14763,122 @@ var FQ_SLD='';setInterval(function(){var id=glSlide()||'';if(id!==FQ_SLD){FQ_SLD
     }).observe(document.body,{childList:true,subtree:true});
   };
 })();
+/* GX: game experience layer (see gx.css). It never moves or rewrites the deck's own nodes:
+   - the objective bar READS the regia box (.qd) and the fault strip (.fq), which stay hidden in the page;
+   - a question found in the bench panel is MIRRORED into a centred dialog; a click in the dialog
+     clicks the same button in the panel, so the level's own code runs unchanged.
+   Usage: gxInit() after gsInit(). */
+(function(){
+  var S={id:'',cmd:'',key:'',seen:{},peek:false,src:null,html:''};
+  var Q=function(r,s){return r?r.querySelector(s):null};
+  var T=function(e){return e?e.textContent.replace(/\s+/g,' ').trim():''};
+
+  function cur(){
+    var id=typeof glSlide==='function'?glSlide():'';
+    if(!id){var c=document.querySelector('section.slide.current');id=c?c.id:''}
+    return id?document.getElementById(id):null;
+  }
+
+  /* ---------- 1 · the objective bar ---------- */
+  function bar(sec){
+    var hd=Q(sec,':scope > .ux-hd');if(!hd)return;
+    var o=Q(hd,'.gx-obj');
+    if(!o){o=document.createElement('div');o.className='gx-obj';o.setAttribute('role','status');o.setAttribute('aria-live','polite');
+      o.innerHTML='<i class="gx-av" aria-hidden="true"></i><div class="gx-tx"><p class="gx-k"></p><p class="gx-c"></p><p class="gx-s"></p></div><div class="gx-st"><span></span><i><b></b></i></div>';
+      hd.insertBefore(o,hd.firstChild)}
+    sec.classList.remove('gs-shut');
+    [].forEach.call(hd.children,function(c){if(!c.classList.contains('gx-obj')&&!c.classList.contains('gm-slot'))c.classList.add('gx-old')});
+    var qd=Q(sec,':scope > .qd'),kick=Q(hd,'.ux-kick');
+    var who=qd?Q(qd,'.qd-who'):null,cls=who?(who.className.match(/qd-(rita|giulia|ai)/)||[])[1]||'rita':'rita';
+    var name=T(Q(qd,'.qd-who b'))||'Rita Ghedini';
+    var say=T(Q(qd,'.qd-say')),cmd=T(Q(qd,'.qd-c')),step=T(Q(qd,'.qd-k'));
+    var wait=/In attesa/.test(step),fin=/Livello finito/.test(step);
+    /* the fault this level repairs: the kicker without the strip */
+    var k='';if(kick){var c=kick.cloneNode(true),f=Q(c,'.fq');if(f)f.remove();k=T(c)}
+    var dots='';[].forEach.call(kick?kick.querySelectorAll('.fq > span:not(.fq-n)'):[],function(s){dots+='<i class="'+(s.classList.contains('ok')?'ok':s.classList.contains('on')?'on':'')+'"></i>'});
+    var m=step.match(/passo (\d+) di (\d+)/i),pc=m?Math.round((+m[1]-1)/(+m[2])*100):fin?100:0;
+    o.classList.toggle('wait',wait);o.classList.toggle('fin',fin);
+    Q(o,'.gx-av').className='gx-av '+cls;
+    Q(o,'.gx-k').innerHTML=(k?'<b>'+esc(k)+'</b>':'')+(dots?'<span class="gx-f" aria-hidden="true">'+dots+'</span>':'')+'<span class="gx-who">'+esc(name)+'</span>';
+    if(S.cmd!==cmd){S.cmd=cmd;o.classList.remove('new');void o.offsetWidth;o.classList.add('new')}
+    var ce=Q(o,'.gx-c'),se=Q(o,'.gx-s');ce.textContent=cmd||'Guardate il proiettore';ce.title=cmd;se.textContent=say;se.title=say;
+    /* safety net: inside one slide the bar may grow, never shrink, so the 3D below does not jump */
+    if(S.hid!==sec.id){S.hid=sec.id;S.h=0;o.style.minHeight=''}
+    var h=o.offsetHeight;if(h>S.h){S.h=h;o.style.minHeight=h+'px'}
+    Q(o,'.gx-st span').textContent=wait?'In attesa':fin?'Livello finito':m?'Passo '+m[1]+' di '+m[2]:'';
+    Q(o,'.gx-st b').style.width=pc+'%';
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+  /* ---------- 2 · questions become a dialog ---------- */
+  function shown(e){return !!(e&&e.isConnected&&e.offsetParent!==null)}
+  function questions(sec){
+    var out=[];
+    [].forEach.call(sec.querySelectorAll('.e1-q:not(.e1-lock)'),function(e){if(e.querySelector('button'))out.push(e)});
+    [].forEach.call(sec.querySelectorAll('.gm-opts'),function(e){out.push(e.parentElement)});
+    [].forEach.call(sec.querySelectorAll('.bb-ch'),function(e){if(e.querySelector('[onclick^="bbYN"]'))out.push(e)});
+    return out.filter(shown);
+  }
+  function qkey(sec,e){return sec.id+'|'+T(Q(e,'.e1-qq,.bb-q,h3,.e1-k')).slice(0,140)}
+  function answered(e){return !!e.querySelector('button.ok,.gm-opt.ok')}
+  function dlg(){
+    var d=document.getElementById('gxDlg');if(d)return d;
+    d=document.createElement('div');d.id='gxDlg';d.className='gx-dlg';d.hidden=true;
+    d.innerHTML='<div class="gx-box" role="dialog" aria-modal="true" aria-labelledby="gxH"><p class="gx-dk" id="gxDk">Domanda · conta la prima risposta</p><h2 class="gx-h" id="gxH"></h2><div class="gx-q" id="gxQ"></div>'+
+      '<div class="gx-ft"><button type="button" class="gx-b" id="gxPeek">Guardate la scena</button><span class="gx-sp"></span><button type="button" class="gx-b go" id="gxGo" hidden>Continua</button></div></div>'+
+      '<button type="button" class="gx-b go gx-chip" id="gxBack">Torna alla domanda</button>';
+    document.body.appendChild(d);
+    d.querySelector('#gxPeek').onclick=function(){S.peek=true;d.classList.add('peek')};
+    d.querySelector('#gxBack').onclick=function(){S.peek=false;d.classList.remove('peek');focusFirst()};
+    d.querySelector('#gxGo').onclick=function(){S.seen[S.key]=1;close()};
+    /* a click on a copied button clicks the real one */
+    d.querySelector('#gxQ').addEventListener('click',function(ev){
+      var b=ev.target.closest('button');if(!b||!S.src)return;ev.preventDefault();
+      var i=[].indexOf.call(this.querySelectorAll('button'),b),real=S.src.querySelectorAll('button')[i];
+      if(real&&!real.disabled){real.click();setTimeout(tick,60)}
+    });
+    document.addEventListener('keydown',function(ev){
+      if(d.hidden||d.classList.contains('peek')||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+      var n='abcd'.indexOf(ev.key.toLowerCase());if(n<0)n='1234'.indexOf(ev.key);
+      if(n>=0){var bs=d.querySelectorAll('#gxQ button');if(bs[n]&&!bs[n].disabled){bs[n].click();ev.preventDefault();ev.stopPropagation()}}
+      else if(ev.key==='Enter'&&!d.querySelector('#gxGo').hidden){d.querySelector('#gxGo').click();ev.preventDefault();ev.stopPropagation()}
+    },true);
+    return d;
+  }
+  function focusFirst(){var b=document.querySelector('#gxQ button:not([disabled])')||document.getElementById('gxGo');if(b&&!b.hidden)try{b.focus({preventScroll:true})}catch(e){}}
+  function close(){var d=dlg();d.hidden=true;d.classList.remove('peek');S.src=null;S.html='';S.peek=false}
+  function mirror(src){
+    var d=dlg(),q=d.querySelector('#gxQ');
+    if(S.html!==src.innerHTML){
+      S.html=src.innerHTML;var c=src.cloneNode(true);
+      [].forEach.call(c.querySelectorAll('[id]'),function(x){x.removeAttribute('id')});
+      [].forEach.call(c.querySelectorAll('[onclick]'),function(x){x.removeAttribute('onclick')});
+      q.innerHTML='';q.appendChild(c);
+      d.querySelector('#gxH').textContent=T(Q(src,'.e1-qq,.bb-q'))||T(Q(src,'h3,.e1-k'));
+    }
+    var ok=answered(src);d.querySelector('#gxGo').hidden=!ok;
+    d.querySelector('#gxDk').textContent=ok?'Risposta giusta':'Domanda · conta la prima risposta';
+  }
+  function questionsTick(sec){
+    var d=dlg(),qd=Q(sec,':scope > .qd'),wait=/In attesa/.test(T(Q(qd,'.qd-k')));
+    var list=wait?[]:questions(sec),src=null,key='';
+    for(var i=0;i<list.length;i++){var k=qkey(sec,list[i]);if(!S.seen[k]){src=list[i];key=k;break}}
+    /* a question already answered when it first appears (reloaded page) is not asked again */
+    if(src&&key!==S.key&&answered(src)){S.seen[key]=1;src=null}
+    if(!src){if(!d.hidden)close();S.key='';return}
+    var fresh=key!==S.key||d.hidden;S.key=key;S.src=src;mirror(src);
+    if(fresh){d.hidden=false;if(!S.peek)d.classList.remove('peek');focusFirst()}
+  }
+
+  /* ---------- the loop ---------- */
+  function tick(){
+    var sec=cur();
+    if(!sec||!sec.classList.contains('gs-play')){if(S.id){var d=document.getElementById('gxDlg');if(d&&!d.hidden)close();S.id=''}return}
+    if(sec.id!==S.id){S.id=sec.id;S.cmd='';close()}
+    bar(sec);questionsTick(sec);
+  }
+  window.gxInit=function(){document.body.classList.add('gx');window.addEventListener('resize',function(){S.hid='';});setInterval(tick,300);tick()};
+})();
 /* MC: Martina Cesarini brand layer. mcInit() loads the brand fonts and turns the bar's
    copyright line into the signature (symbol + name). Safe to call more than once. */
 (function(){
@@ -14665,6 +14903,6 @@ var FQ_SLD='';setInterval(function(){var id=glSlide()||'';if(id!==FQ_SLD){FQ_SLD
     }
   };
 })();
-document.body.classList.add('sk-off');mcInit();if(!VOTE_ROOM&&!AG_ROOM&&!DR_ROOM&&!GT_ROOM&&!PA_ROOM&&!ST_ROOM&&!ET_ROOM&&!NW_ROOM){qzInit();pkInit();m3Init();glInit();chInit();vkInit();e1Init();viInit();moInit();cfInit();rdInit();qdInit();fqInit();gsInit('off');pkCodeInit()}
+document.body.classList.add('sk-off');mcInit();if(!VOTE_ROOM&&!AG_ROOM&&!DR_ROOM&&!GT_ROOM&&!PA_ROOM&&!ST_ROOM&&!ET_ROOM&&!NW_ROOM){qzInit();pkInit();m3Init();glInit();chInit();vkInit();e1Init();viInit();moInit();cfInit();rdInit();qdInit();fqInit();gsInit('off');gxInit();pkCodeInit()}
 /* /M3:JS */
 </script>
