@@ -4154,7 +4154,7 @@ body.gs .tp-run :is(p,label,label span){color:#E9ECEE!important}
 .cb-gf{list-style:none;margin:.3em 0 .8em;padding:0;display:grid;gap:.35em}.cb-gf li{display:flex;gap:.5em;align-items:flex-start;font-size:.92em;line-height:1.4}.cb-gf .ic{flex:none;width:1em;height:1em;margin-top:.2em;color:#C8692F}
 .cb-w{margin-top:.5em}
 .my{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,24em);gap:calc(var(--u)*2.5)}
-#my3d{height:100%;min-height:300px;aspect-ratio:auto;background:#F3F1EC;cursor:grab}
+#my3d{height:100%;-webkit-user-select:none;user-select:none;touch-action:none;min-height:300px;aspect-ratio:auto;background:#F3F1EC;cursor:grab}
 #my3d:active{cursor:grabbing}
 .my-p{min-height:0;display:flex;flex-direction:column;gap:.6em}
 .my-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);background:#fff}
@@ -5723,7 +5723,7 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
   <span id="section-label"></span>
   <span class="nav-cr">© 2026 Martina Cesarini</span>
   <span class="brand-nav"><img src="img/brand/fondazione-vita-white.png" alt="Fondazione VITA"><i></i><img class="bn-s" src="img/brand/fondazione-saihub-wordmark-white.png" alt="Fondazione SAIHUB"></span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
   <button class="hide-sm" onclick="toggleFs()" title="Schermo intero" aria-label="Schermo intero"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 
@@ -12856,14 +12856,18 @@ function mzDown(o,e){var g=MY.g,Z=g.zm;if(!Z||g.tr)return true;var h=mzHit(o,e),
   return true}
 function mzMove(o,e){var g=MY.g,Z=g.zm;if(!Z)return false;if(Z.pd)Z.pd.mv=Math.max(Z.pd.mv,Math.hypot(e.clientX-Z.pd.x,e.clientY-Z.pd.y));
   if(Z.drag){var D=Z.drag,a=Math.atan2(e.clientY-D.c[1],e.clientX-D.c[0]),d=a-D.a;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;D.a=a;if(Math.abs(d)>.6)return true;Z.dv=(Z.dv||0)+d;return true}
-  if(Z.scrub){var S=Z.scrub,dd=Math.hypot(e.clientX-S.x,e.clientY-S.y);S.x=e.clientX;S.y=e.clientY;if(dd<1)return true;var h=mzHit(o,e),on=false;
-    if(h){var P=MZ.Z.m[Z.k],a2;if(Z.k==='enc'){var lp=P.disk.worldToLocal(h.p.clone());a2=Math.atan2(lp.z,lp.x);on=mzIn(a2,Z.a0,Z.w)&&Math.hypot(lp.x,lp.z)>.95}
-      else{a2=Math.atan2(h.p.z,h.p.x);on=mzIn(a2,Z.a0-.1,Z.w+.2)&&Math.hypot(h.p.x,h.p.z)>1.05}}
-    if(!on){if(performance.now()-(S.w||0)>1500){S.w=performance.now();myToast('Strofinate sulla macchia, non accanto')}return true}
-    var rr=o.el.getBoundingClientRect().width;Z.fpr=Math.min(1,Z.fpr+dd/(rr*1.6));mzApply();var now=performance.now();if(now-S.ts>110){S.ts=now;myBeep('scrub')}
-    if(Z.fpr>=1){Z.scrub=null;myBeep('ok');Z.ph='ver';Z.vspin=0;Z.vok=1;Z.sig=[];mzApply();myToast(Z.k==='rid'?'Puliti, e grasso nuovo tra i denti':'Disco pulito','ok');mzFocus(null);myDraw()}return true}
+  if(Z.scrub){var S=Z.scrub,dd=Math.hypot(e.clientX-S.x,e.clientY-S.y);S.x=e.clientX;S.y=e.clientY;if(dd<1)return true;
+    if(!mzOnSmear(o,e)){if(performance.now()-(S.w||0)>1500){S.w=performance.now();myToast('Strofinate sulla macchia, non accanto')}return true}
+    var rr=o.el.getBoundingClientRect().width;mzClean(dd/(rr*1.6));var now=performance.now();if(now-S.ts>110){S.ts=now;myBeep('scrub')}return true}
   return !!Z.pd}
-function mzUp(o,e){var g=MY.g,Z=g.zm;if(!Z)return;var pd=Z.pd;Z.pd=null;Z.drag=null;if(Z.scrub){Z.scrub=null;myDraw()}
+/* il pennello sulla macchia: strofinando, ma anche a colpetti (un clic, un doppio clic) */
+function mzOnSmear(o,e){var Z=MY.g.zm,h=mzHit(o,e);if(!h)return false;var P=MZ.Z.m[Z.k],a2;
+  if(Z.k==='enc'){var lp=P.disk.worldToLocal(h.p.clone());a2=Math.atan2(lp.z,lp.x);return mzIn(a2,Z.a0,Z.w)&&Math.hypot(lp.x,lp.z)>.95}
+  a2=Math.atan2(h.p.z,h.p.x);return mzIn(a2,Z.a0-.1,Z.w+.2)&&Math.hypot(h.p.x,h.p.z)>1.05}
+function mzClean(v){var Z=MY.g.zm;if(!Z||Z.ph!=='fix')return;Z.fpr=Math.min(1,(Z.fpr||0)+v);mzApply();
+  if(Z.fpr>=1){Z.scrub=null;myBeep('ok');Z.ph='ver';Z.vspin=0;Z.vok=1;Z.sig=[];mzApply();myToast(Z.k==='rid'?'Puliti, e grasso nuovo tra i denti':'Disco pulito','ok');mzFocus(null);myDraw()}}
+function mzUp(o,e){var g=MY.g,Z=g.zm;if(!Z)return;var pd=Z.pd;Z.pd=null;Z.drag=null;
+  if(Z.scrub){Z.scrub=null;if(pd&&pd.mv<7&&Z.ph==='fix'){if(mzOnSmear(o,e)){myBeep('scrub');mzClean(.2);if(Z.ph==='fix'&&!Z.tapT){Z.tapT=1;myToast('Un colpo di pennello. Strofinando si fa prima')}}else myToast('Strofinate sulla macchia, non accanto')}myDraw();return}
   if(Z.hold){var v=Z.hold.v;Z.hold=null;if(v>=.55&&v<.82)mzSolderOk();else if(v>.05){myBeep('soft');myToast('Troppo presto: lo stagno non ha fatto presa. Riprovate')}return}
   if(pd&&pd.mv<7&&pd.h)mzTap(pd.h.u,g.tool,pd.h.p)}
 function mzIn(a,a0,w){var d=((a-a0)%(Math.PI*2)+Math.PI*4)%(Math.PI*2);return d<=w}
