@@ -5723,7 +5723,7 @@ html body #nav .brand-nav i{background:rgba(250,248,252,.18)!important}
   <span id="section-label"></span>
   <span class="nav-cr">© 2026 Martina Cesarini</span>
   <span class="brand-nav"><img src="img/brand/fondazione-vita-white.png" alt="Fondazione VITA"><i></i><img class="bn-s" src="img/brand/fondazione-saihub-wordmark-white.png" alt="Fondazione SAIHUB"></span>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      <!-- M3:CLBTN --><button class="hide-sm" id="clBtn" onclick="pkPanel()" title="PC dei ragazzi" aria-label="PC dei ragazzi"><svg class="ic" style="width:22px;height:22px" aria-hidden="true"><use href="#i-users"/></svg></button><!-- /M3:CLBTN -->
   <button class="hide-sm" onclick="toggleFs()" title="Schermo intero" aria-label="Schermo intero"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
 
@@ -12839,7 +12839,7 @@ function mzClose(){var g=MY.g,Z=g.zm;if(!Z)return;var k=Z.k;
 
 /* ---------- la camera: il pezzo intero, poi dentro la lente sul punto ---------- */
 function mzCam(){var o=MY.o,T=o.T,a=o.c.aspect||1.6,tv=Math.tan(16*Math.PI/180),g=MY.g,Z=g&&g.zm,P=Z&&MZ.Z.m[Z.k];
-  if(Z&&Z.fc){var f=new T.Vector3(Z.fc[0],Z.fc[1],Z.fc[2]),L1=(a<.9?1.5:1.05)/tv*.55;return {t:f,p:f.clone().add(new T.Vector3(0,Math.sin(1.05)*L1,Math.cos(1.05)*L1))}}
+  if(Z&&Z.fc&&!Z.nl){var f=new T.Vector3(Z.fc[0],Z.fc[1],Z.fc[2]),L1=(a<.9?1.5:1.05)/tv*.55;return {t:f,p:f.clone().add(new T.Vector3(0,Math.sin(1.05)*L1,Math.cos(1.05)*L1))}}
   var hy=Z&&Z.k==='fre'?.9:Z&&Z.k==='mot'?.45:.25,th=Z&&Z.k==='fre'?.62:.95,L=Math.max(2.05/(tv*Math.min(a,1.7)),(Z&&Z.k==='fre'?1.35:1.25)/tv)*1.05;if(a<.9){L=1.85/(tv*a)/1.12;th=1.12}
   L*=1.12;var t=new T.Vector3(0,hy,a<.9?.35:.62);return {t:t,p:t.clone().add(new T.Vector3(0,Math.sin(th)*L,Math.cos(th)*L))}}
 function mzFocus(p){var Z=MY.g.zm;Z.fc=p;myFly()}
@@ -12890,8 +12890,8 @@ function mzTap(u,tl,p){var g=MY.g,Z=g.zm,k=Z.k,D=MZ_D[k],P=MZ.Z.m[k];if(!Z||g.tr
       var a,ok;if(k==='enc'){var lp=P.disk.worldToLocal(p.clone());a=Math.atan2(lp.z,lp.x);ok=u.zs==='dsk'&&mzIn(a,Z.a0-.08,Z.w+.16)&&Math.hypot(lp.x,lp.z)>.9}
       else{a=Math.atan2(p.z,p.x);ok=(u.zs==='cs'||u.zs==='gr')&&mzIn(a,Z.a0-.12,Z.w+.24)}
       if(ok){Z.found=1;myBeep('ok');var mid=Z.a0+Z.w/2;Z.ph='fix';
-        if(k==='enc'){var wp=P.disk.localToWorld(new MY.o.T.Vector3(Math.cos(mid)*1.22,.34,Math.sin(mid)*1.22));mzFocus(wp.toArray());Z.card=['Una macchia di grasso sul disco','Guardate la lente: il grasso copre una quarantina di tacche. Lì la luce del LED non passa e il lettore non vede lampi: il robot perde il conto dei passi e segnala «posizione persa».']}
-        else{mzFocus([Math.cos(mid)*1.28,.25,Math.sin(mid)*1.28]);Z.card=['Grasso secco tra i denti','Guardate la lente: il grasso si è seccato e ha raccolto polvere. In quel tratto i denti non scorrono: a ogni passaggio dell’ellisse la coppia fa un picco. Da qui il gioco e il rumore.']}
+        /* niente volo della camera: la macchia resta sotto il pennello */Z.nl=1;if(k==='enc'){var wp=P.disk.localToWorld(new MY.o.T.Vector3(Math.cos(mid)*1.22,.34,Math.sin(mid)*1.22));Z.fc=wp.toArray();Z.card=['Una macchia di grasso sul disco','Guardate la lente: il grasso copre una quarantina di tacche. Lì la luce del LED non passa e il lettore non vede lampi: il robot perde il conto dei passi e segnala «posizione persa».']}
+        else{Z.fc=[Math.cos(mid)*1.28,.25,Math.sin(mid)*1.28];Z.card=['Grasso secco tra i denti','Guardate la lente: il grasso si è seccato e ha raccolto polvere. In quel tratto i denti non scorrono: a ogni passaggio dell’ellisse la coppia fa un picco. Da qui il gioco e il rumore.']}
         myToast('Trovato il punto','ok')}
       else{g.xt++;myBeep('err');myToast((k==='enc'?'Lì gli impulsi ci sono':'Lì la coppia è normale')+' <b>−5</b>','no')}myDraw();return}
     if(k==='fre'){if(!sub)return;if(tl!=='test'){myToast('Misurate con il tester: sulle pastiglie fa da calibro');return}
@@ -12918,7 +12918,7 @@ function mzQuiz(){var Z=MY.g.zm;if(!Z||Z.ph!=='learn')return;Z.ph='quiz';Z.sel=n
 function mzAfterQuiz(){var Z=MY.g.zm;if(Z.mode==='fault'){Z.ph='find';Z.sel=null;myToast('Ora trovate il punto esatto del guasto')}else Z.ph='end'}
 
 /* ---------- ogni fotogramma ---------- */
-function mzStep(o,dt,on){var g=MY.g,Z=g.zm,el=G('my3d');if(!MZ.Z)return;MZ.Z.g.visible=!!Z&&on;if(el)el.classList.toggle('mz-lens',!!(Z&&on&&Z.fc&&!MY.fly&&!g.tr));if(!Z||!on){['mzDmm','mzScope'].forEach(function(i){var e=G(i);if(e)e.hidden=true});return}
+function mzStep(o,dt,on){var g=MY.g,Z=g.zm,el=G('my3d');if(!MZ.Z)return;MZ.Z.g.visible=!!Z&&on;if(el)el.classList.toggle('mz-lens',!!(Z&&on&&Z.fc&&!Z.nl&&!MY.fly&&!g.tr));if(!Z||!on){['mzDmm','mzScope'].forEach(function(i){var e=G(i);if(e)e.hidden=true});return}
   var T=o.T,P=MZ.Z.m[Z.k],rm=cbRM(),k=Z.k;Z.t+=dt;if(Math.abs(o.c.aspect-(Z.asp||0))>.03&&!MY.fly&&!g.tr){Z.asp=o.c.aspect;myFly(1)}
   /* evidenza della parte scelta */
   Object.keys(P.ms).forEach(function(s){var on=(Z.ph==='learn'||Z.ph==='quiz')&&(Z.sel===s||MY.zhov===s);P.ms[s].forEach(function(m){[].concat(m.material).forEach(function(mt){if(mt.emissive&&s!=='led'&&s!=='idx')mt.emissive.setHex(on?(Z.sel===s?0x6A2E08:0x2E1806):0)})})});
@@ -14362,7 +14362,11 @@ function qdEl(id){var e=G('qd-'+id);if(e)return e;var sl=G(id),hd=sl&&sl.querySe
 function qdHi(st,fresh){[].forEach.call(document.querySelectorAll('.qd-tg'),function(x){if(!st||x!==QD_S.tg)x.classList.remove('qd-tg')});QD_S.tg=null;if(!st||!st.hi)return;
   var t=null;try{t=typeof st.hi==='function'?st.hi():document.querySelector(st.hi)}catch(e){}if(!t||!t.getBoundingClientRect)return;
   QD_S.tg=t;t.classList.add('qd-tg');if(fresh||!t._qdSeen){t._qdSeen=1;if(!QD_S.top)qdReveal(t)}}
-function qdReveal(t){var p=t.parentElement;while(p&&p!==document.body){var cs=getComputedStyle(p);if(/(auto|scroll)/.test(cs.overflowY)&&p.scrollHeight>p.clientHeight+4)break;p=p.parentElement}
+/* mentre si lavora sul 3D la pagina non scorre: il pezzo resterebbe indietro rispetto al dito */
+document.addEventListener('pointerdown',function(e){if(e.target&&e.target.tagName==='CANVAS')QD_S.p3=Date.now()},true);
+/* schermo stretto: la regia sta sopra il 3D; se si accorcia, il pezzo salta via da sotto il dito. Dentro la stessa slide non si accorcia */
+function qdHold(el){if(innerWidth>1000){if(el._mh){el._mh=0;el.style.minHeight=''}return}var h=el.offsetHeight;if(h>(el._mh||0)){el._mh=h;el.style.minHeight=h+'px'}}
+function qdReveal(t){if(Date.now()-(QD_S.p3||0)<1500)return;var p=t.parentElement;while(p&&p!==document.body){var cs=getComputedStyle(p);if(/(auto|scroll)/.test(cs.overflowY)&&p.scrollHeight>p.clientHeight+4)break;p=p.parentElement}
   if(!p||p===document.body)return;var r=t.getBoundingClientRect(),q=p.getBoundingClientRect(),d=r.bottom>q.bottom?r.bottom-q.bottom+16:r.top<q.top?r.top-q.top-16:0;
   if(d)p.scrollTo({top:p.scrollTop+d,behavior:cbRM()?'auto':'smooth'})}
 function qdTick(){var id=glSlide();if(!id||!QD[id]){if(QD_S.id){qdHi(null);QD_S.id=''}return}
@@ -14376,7 +14380,7 @@ function qdTick(){var id=glSlide();if(!id||!QD[id]){if(QD_S.id){qdHi(null);QD_S.
   var h='<div class="qd-who qd-'+w.c+'"><i class="qd-av" aria-hidden="true">'+(w.ic?M3_IC(w.ic):w.av)+'</i><span><b>'+w.n+'</b><small>'+w.r+'</small></span></div>'+
    '<p class="qd-say">'+say+'</p>'+
    '<div class="qd-do'+(i>=n&&!wait?' fin':'')+'"><p class="qd-k">'+(wait?'In attesa':i<n?'Adesso · passo '+(i+1)+' di '+n:'Livello finito')+'<span class="qd-pr" aria-hidden="true">'+dots+'</span></p><p class="qd-c">'+(i>=n&&!wait?M3_IC('check'):'')+cmd+'</p></div>';
-  if(el._h!==h){el._h=h;el.innerHTML=h}
+  if(el._h!==h){el._h=h;el.innerHTML=h;qdHold(el)}
   if(fresh){QD_S.t=Date.now();QD_S.rv=0}
   var late=st.rv&&Date.now()-QD_S.t>3000;if(late&&!QD_S.rv){QD_S.rv=1;if(QD_S.tg)QD_S.tg._qdSeen=0}
   QD_S.top=i===0&&!ov&&!late;qdHi(wait||(i>=n&&!ov)?null:st,fresh)}
