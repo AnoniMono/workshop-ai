@@ -9817,10 +9817,21 @@ function rx9Marks(L){var V=L.v;if(!V.bonds||!V.bonds.length)return;
 /* dove sta la forbice quando e' sul banco. Sotto i 700 px va a SINISTRA: in basso
    a destra del 3D ci sono i pulsanti «Come si fa» e «Vista», che la coprirebbero.
    Si ricalcola se la finestra cambia misura (tablet girato), finche' non e' in mano. */
-function rx9ToolHome(L){var V=L.v,T=L.S.T;
-  var narrow=L.S.el.clientWidth<700;
-  return new T.Vector3(V.ctr.x+V.rad*(narrow?-0.72:0.72),
-                       V.ctr.y-V.rad*(narrow?0.30:0.46),8)}
+function rx9ToolHome(L){var V=L.v,T=L.S.T,S=L.S;
+  var narrow=S.el.clientWidth<700;
+  var home=new T.Vector3(V.ctr.x+V.rad*(narrow?-0.72:0.72),
+                         V.ctr.y-V.rad*(narrow?0.30:0.46),8);
+  if(!narrow)return home;
+  /* su schermo stretto controllo DOVE finisce davvero sullo schermo: l'etichetta
+     «Prendete la forbice» e' larga ~115 px e deve restarci tutta dentro.
+     Se sborda, riporto la forbice verso il centro quanto basta. */
+  var need=72;   /* meta' etichetta (~115 px) piu' un margine */
+  for(var k=0;k<8;k++){
+    var q=b2Px(S,home);
+    if(q.x>=need)break;
+    home.x+=V.rad*0.10;            /* un passo verso il centro */
+  }
+  return home}
 /* la forbice: modello 3D vero (Poly Pizza, CC0), appoggiato sul banco di lato.
    Finche' non arriva si mostra una sagoma, cosi' il livello e' giocabile lo stesso. */
 function rx9Tool(L){var T=L.S.T,g=new T.Group();
@@ -10033,10 +10044,15 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
      bersaglio in movimento, e resta ferma per tutto il resto del livello. */
   /* finestra ridimensionata (tablet girato): la forbice torna al posto giusto,
      ma solo finche' nessuno l'ha ancora presa */
-  if(V.tool&&!V.armed&&L.S.el.clientWidth!==V.toolW){
-    V.toolW=L.S.el.clientWidth;V.toolHome=rx9ToolHome(L);
-    V.tool.position.copy(V.toolHome);
-    if(V.toolLb)V.toolLb.p=V.toolHome.clone().add(new L.S.T.Vector3(0,0,13))}
+  if(V.tool&&!V.armed){
+    /* non basta guardare la larghezza: la canvas puo' essere gia' stretta mentre
+       toolHome fu calcolato su una vista piu' larga. Controllo dove finisce DAVVERO
+       sullo schermo, e lo rifaccio solo quando serve. */
+    var qx=b2Px(L.S,V.toolHome).x, lim=L.S.el.clientWidth<700?72:0;
+    if(L.S.el.clientWidth!==V.toolW||(lim&&qx<lim)){
+      V.toolW=L.S.el.clientWidth;V.toolHome=rx9ToolHome(L);
+      V.tool.position.copy(V.toolHome);
+      if(V.toolLb)V.toolLb.p=V.toolHome.clone().add(new L.S.T.Vector3(0,0,13))}}
   if(V.mol&&!V.armed&&!V.drag&&!L.done&&!B2_REDUCE){
     V.spin=(V.spin||0)+dt*0.22;V.mol.rotation.z=V.spin}
   /* il legame che ha retto trema: si vede che non ha ceduto */
