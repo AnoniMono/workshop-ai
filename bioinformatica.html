@@ -3511,6 +3511,15 @@ html.clpc .cl-chip{display:none!important}
   background:#FFD36A;transition:width .06s linear}
 .rx-cut.on{background:#1F9254}
 
+/* su schermo stretto le forbici attorno agli atomi centrali si accavallavano:
+   piu' piccole, e quella in uso resta grande perche' e' quella che conta */
+@media (max-width:560px){
+  .rx-cut{padding:.1em .16em;border-width:1.5px;gap:0}
+  .rx-cut .ic{width:.62em;height:.62em}
+  .rx-cut.hold{padding:.26em .4em;gap:.3em}
+  .rx-cut.hold .ic{width:1.05em;height:1.05em}
+}
+
 /* SK:LAB - module 2 game skin: the Siena drug-discovery lab, two rooms.
    Scope: body.sk-lab. Default room = the wet bench (day).
    A slide with class .room-pc is the computer station (dark room, monitor).
@@ -7133,7 +7142,7 @@ function nmForm(room,done){document.documentElement.classList.add('vote','nwm');
   window.nmGo=function(){var v=nmClean(G('nmIn').value),e=G('nmErr');
     if(v.length<2||!/\p{L}/u.test(v)){e.textContent='Scrivi il tuo nome (almeno due lettere).';return}
     if(!/^[\p{L}\p{M} .'’-]+$/u.test(v)){e.textContent='Usa solo lettere: nome e iniziale del cognome.';return}
-    if(bwBad(v)){e.textContent='Questo nome non va bene. Scrivi il tuo nome vero.';return}
+    if(bwBad(v)){e.textContent='Questo nome non va bene: scegline un altro.';return}
     try{localStorage.setItem('wsName',v);sessionStorage.removeItem('nmEdit')}catch(x){}nmRoster(room);done()};
   setTimeout(function(){var i=G('nmIn');if(i)i.focus()},60)}
 function nmBadge(){if(G('nmBadge'))return;var b=document.createElement('div');b.id='nmBadge';b.className='nm-badge';
@@ -7489,7 +7498,7 @@ function pkName(){var o=document.createElement('div');o.id='clNm';o.className='c
   document.body.appendChild(o);setTimeout(function(){var i=G('clIn');if(i)i.focus()},100)}
 function pkNameOk(){var v=nmClean(G('clIn').value);
   if(v.length<2){G('clErr').textContent='Scrivi almeno due lettere.';return false}
-  if(bwBad(v)){G('clErr').textContent='Questo nome non va bene: scrivi il tuo nome vero.';return false}
+  if(bwBad(v)){G('clErr').textContent='Questo nome non va bene: scegline un altro.';return false}
   try{localStorage.setItem('wsName',v)}catch(e){}nmRoster(PK_ROOM);G('clNm').remove();pkBadge();return false}
 function pkBadge(){var b=G('pkBadge');if(!b){b=document.createElement('p');b.id='pkBadge';b.className='cl-badge';document.body.appendChild(b)}
   var sl=pkSlides()[pkIdx()-1],free=PK.s&&sl&&PK.u.indexOf(sl.id)>=0;
@@ -8262,7 +8271,7 @@ var B2_REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').
 
 /* three.js dalla CDN, una volta sola */
 var B2_THREE=null;
-function b2Three(){if(!B2_THREE)B2_THREE=Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/environments/RoomEnvironment.js'),import('three/addons/geometries/RoundedBoxGeometry.js')]).then(function(a){return {T:a[0],Orbit:a[1].OrbitControls,Room:a[2].RoomEnvironment,RB:a[3].RoundedBoxGeometry}});return B2_THREE}
+function b2Three(){if(!B2_THREE)B2_THREE=Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/environments/RoomEnvironment.js'),import('three/addons/geometries/RoundedBoxGeometry.js'),import('three/addons/loaders/GLTFLoader.js')]).then(function(a){return {T:a[0],Orbit:a[1].OrbitControls,Room:a[2].RoomEnvironment,RB:a[3].RoundedBoxGeometry,GLTF:a[4].GLTFLoader}});return B2_THREE}
 function b2NoThree(el,msg){if(el)el.innerHTML='<p class="b2-wait">'+(msg||'Il 3D non si carica: serve la connessione a cdn.jsdelivr.net.')+'</p>'}
 
 /* lo studio: luce morbida, ombre, bancone chiaro, asse z verso l'alto */
@@ -8278,7 +8287,7 @@ function b2Stage(el,o){return b2Three().then(function(L){var T=L.T,r=new T.WebGL
   /* il bancone: piano chiaro con bordo arrotondato, e sotto un pavimento che sfuma */
   var bw=o.bench||[260,180],top=new T.Mesh(new L.RB(bw[0],bw[1],6,4,2.5),new T.MeshStandardMaterial({color:0xF7F6F2,roughness:.62}));top.position.z=-3;top.receiveShadow=true;s.add(top);
   var edge=new T.Mesh(new L.RB(bw[0]+1.2,bw[1]+1.2,4,4,2),new T.MeshStandardMaterial({color:0xCFCAC0,roughness:.6}));edge.position.z=-5.6;s.add(edge);
-  var S={T:T,L:L,s:s,c:c,r:r,ct:ct,el:el,tick:[],sun:sun};
+  var S={T:T,L:L,s:s,c:c,r:r,ct:ct,el:el,tick:[],sun:sun,GLTF:L.GLTF};
   var size=function(){var w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;r.setSize(w,h,false);c.aspect=w/h;c.updateProjectionMatrix()};size();new ResizeObserver(size).observe(el);
   var sec=el.closest('.slide'),t0=performance.now();
   r.setAnimationLoop(function(t){if(sec&&!sec.classList.contains('current'))return;var dt=Math.min(.05,(t-t0)/1000);t0=t;S.tick.forEach(function(f){f(dt,t)});ct.update();r.render(s,c)});
@@ -8654,7 +8663,17 @@ function lpPick(e,objs){var S=LP.S,r=S.el.getBoundingClientRect();S.v2.set((e.cl
 function lpPlane(e,z){var S=LP.S,T=S.T,r=S.el.getBoundingClientRect();S.v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);S.ray.setFromCamera(S.v2,S.c);var o=new T.Vector3();return S.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,0,1),-z),o)?o:null}
 function lpDown(e){if(!LP.ready||e.button>0)return;var S=LP.S;LP.down={x:e.clientX,y:e.clientY};
   if(LP.done&&LP.step!==3)return;
-  if(LP.step<2){var h=lpPick(e,LP.beads.filter(function(m){return m.userData.home&&!m.userData.sorted&&!m.userData.busy}));if(!h.length)return;if(!lpCan()){e.stopPropagation();return}lpStart();
+  if(LP.step<2){var pick=LP.beads.filter(function(m){return m.userData.home&&!m.userData.sorted&&!m.userData.busy});
+    var h=lpPick(e,pick);
+    if(!h.length){
+      /* il raggio non ha centrato nessuno: prendo il mattone piu' vicino al dito.
+         Sul telefono i mattoni sono piccoli e centrarli al pixel e' impossibile. */
+      var r2=S.el.getBoundingClientRect(),gx=e.clientX-r2.left,gy=e.clientY-r2.top;
+      var tol=Math.max(26,Math.min(48,S.el.clientWidth*0.055)),bestM=null,bd2=1e9;
+      pick.forEach(function(m){var q=b2Px(S,m.position);if(!q.in)return;
+        var d=Math.hypot(q.x-gx,q.y-gy);if(d<bd2&&d<tol){bd2=d;bestM=m}});
+      if(!bestM)return;h=[{object:bestM}]}
+if(!lpCan()){e.stopPropagation();return}lpStart();
     var m=h[0].object;lpHover(m.userData.k);if(LP.step===1){var c=m.clone();c.material=m.material.clone();c.material._own=1;c.userData={L:m.userData.L,k:-1,clone:true,home:m.position.clone()};S.root.add(c);lpTagsFor([c]);m=c}
     LP.drag={m:m};S.ct.enabled=false;S.el.setPointerCapture&&S.el.setPointerCapture(e.pointerId);lpMove(e)}
   else if(LP.step===2&&LP.pred>=0){if(LP.fold<1){var hA=lpPick(e,[LP.A.b]);if(hA.length){if(!lpCan())return;lpStart();LP.hold=true;LP.holdT=performance.now();S.ct.enabled=false;lpPanel()}}
@@ -8670,7 +8689,25 @@ function lpUp(e){if(!LP.ready)return;var S=LP.S,d=LP.drag;
   LP.down=null}
 
 /* passo 1: dentro quale becher? */
-function lpDrop1(m){var S=LP.S,T=S.T,u=m.userData,a=PR_AA[u.k],into=-1;LP.beaker.forEach(function(b,i){if(Math.hypot(m.position.x-b.position.x,m.position.y-b.position.y)<20)into=i});
+/* distanza in PIXEL sullo schermo: l'aggancio deve funzionare uguale
+   al proiettore e a 390, dove le stesse unita' di scena valgono pochissimi pixel */
+/* Distanza in PIXEL sullo schermo fra il pezzo COME SI VEDE e il bersaglio.
+   Chi gioca mira con il mattone sollevato che ha sotto il puntatore, non con la sua
+   ombra sul banco: quindi conta la posizione proiettata con la z vera. Accetto anche
+   l'ombra (z=0), cosi' vale sia chi punta al pezzo sia chi punta al piano. */
+function lpPxD(a,b,bz){var S=LP.S;if(!S)return 1e9;var T=S.T;
+  var tgt=new T.Vector3(b.x,b.y,bz===undefined?(b.z||0):bz);
+  var q=b2Px(S,tgt);
+  var d1=Math.hypot(b2Px(S,a).x-q.x, b2Px(S,a).y-q.y);
+  var sh=b2Px(S,new T.Vector3(a.x,a.y,0));
+  var qf=b2Px(S,new T.Vector3(b.x,b.y,0));
+  var d2=Math.hypot(sh.x-qf.x, sh.y-qf.y);
+  return Math.min(d1,d2)}
+function lpSnapR(){var S=LP.S;if(!S)return 60;
+  /* raggio generoso, ma proporzionato allo schermo */
+  return Math.max(52,Math.min(110,S.el.clientWidth*0.075))}
+function lpDrop1(m){var S=LP.S,T=S.T,u=m.userData,a=PR_AA[u.k],into=-1;var bd=1e9;LP.beaker.forEach(function(b,i){var d=lpPxD(m.position,b.position,10);
+    if(d<bd&&d<lpSnapR()*1.6){bd=d;into=i}});
   if(into<0){lpTw(m,u.home,350);return}
   var oil=into===1,ok=oil===!!a[2],ai=lpAI(a[0]),edge=LP_EDGE.indexOf(a[0])>=0;
   if(!ok){lpTw(m,u.home,450);if(!u.miss){u.miss=1;if(!edge){LP.err++;LP.sortErr++}}
@@ -8684,7 +8721,12 @@ function lpDrop1(m){var S=LP.S,T=S.T,u=m.userData,a=PR_AA[u.k],into=-1;LP.beaker
   lpPanel();if(LP.sorted===20)setTimeout(function(){lpStepDone(0)},900)}
 /* passo 2: il mattone giusto nel posto giusto */
 function lpDrop2(m){var S=LP.S,i=LP.joined,slot=LP.slots[i],u=m.userData,rm=function(){lpTw(m,u.home,320,function(){m.removeFromParent()})};
-  var near=null;LP.slots.forEach(function(s,k){if(s&&Math.hypot(m.position.x-s.position.x,m.position.y-s.position.y)<8)near=k});
+  /* il posto ATTESO ha la precedenza: gli slot sono vicini fra loro e, cercando
+     solo il piu' vicino, un posto accanto vincerebbe anche quando il tiro e' buono */
+  var R=lpSnapR(),near=null;
+  if(slot&&lpPxD(m.position,slot.position)<R)near=i;
+  else{var nd=1e9;LP.slots.forEach(function(s,k){if(!s)return;
+    var d=lpPxD(m.position,s.position);if(d<nd&&d<R){nd=d;near=k}})}
   if(near===null){rm();return}
   if(near!==i){rm();b2Toast('lpToast','La catena cresce da un lato solo: il prossimo posto è il '+(i+1)+'°.','no');return}
   if(u.L!==LP_SEQ[i]){rm();LP.err++;LP.joinErr++;var w=lpAA(LP_SEQ[i]);b2Toast('lpToast','Qui ci va <b>'+LP_SEQ[i]+'</b>, '+w[1]+'. L’ordine dei mattoni è tutto: un mattone sbagliato e la forma cambia.','no');lpPanel();return}
@@ -8845,7 +8887,7 @@ function b2LvNext(L){var o=L.o,i=L.step;if(o.stepDone)o.stepDone(L,i);if(i>=o.st
   L.step=i+1;b2LvBuild(L);b2LvTools(L);b2LvPanel(L);b2Toast(o.p+'Toast','Passo '+(L.step+1)+': '+o.steps[L.step].n+'.','ok');
   setTimeout(function(){if(!L.done&&!L.seen[L.step])b2LvCoach(L,L.step)},800)}
 function b2LvRestart(L,silent){var o=L.o;['pts','err','t0','t1','stars','aiBad'].forEach(function(k){L[k]=0});L.step=0;L.done=false;L.ai=false;L.medals=[];L.seen={};L.coach=false;L.v={};
-  o.reset&&o.reset(L);if(L.ready){b2LvBuild(L);b2LvTools(L)}b2LvPanel(L);if(!silent){b2LvSay(L,'Si ricomincia dal passo 1.');b2LvCoach(L,0)}}
+  o.reset&&o.reset(L);if(L.ready){b2LvBuild(L);b2LvTools(L);b2LvView(L,true)}b2LvPanel(L);if(!silent){b2LvSay(L,'Si ricomincia dal passo 1.');b2LvCoach(L,0)}}
 function b2LvFinish(L){var o=L.o;L.done=true;L.t1=Date.now();var st=o.stars?o.stars(L):(L.err<=1?3:L.err<=4?2:1);
   if(L.aiBad>0)st=Math.max(1,st-1);L.stars=st;
   (o.medal?o.medal(L):[]).forEach(function(m){if(m)L.medals.push(gmMedal(m))});
@@ -9658,7 +9700,11 @@ var RX_AT=[["C8","C",2.75,4.13,0.05],["C3","C",1.61,2.61,-4.71],["C1","C",-0.12,
 var RX_BO=[[0,8],[0,24],[0,28],[1,19],[1,23],[2,9],[2,26],[2,29],[3,20],[3,25],[3,30],[4,21],[4,27],[4,31],[5,6],[5,8],[6,24],[7,10],[7,25],[8,18],[9,11],[9,25],[10,11],[10,12],[11,12],[12,13],[12,14],[15,22],[16,22],[17,22],[18,19],[19,26],[20,22],[20,27],[21,32],[21,33],[21,34]];
 /* le stesse 35 posizioni, distese in piano come una formula di struttura:
    stessi atomi e stessi legami, ma leggibili e tutti raggiungibili */
-var RX_XY=[[22.45,3.82],[13.92,-9.77],[0.93,-1.96],[-2.8,7.3],[-3.92,-6.95],[14.96,6.81],[17.79,10.5],[-13.42,3.78],[17.26,2.38],[-7.02,-1.65],[-16.15,0.08],[-13.15,-3.01],[-18.58,-3.99],[-19.98,-8.78],[-23.48,-2.76],[-10.79,19.22],[-13.67,13.88],[-4.89,17.81],[14.85,-1.87],[11.37,-5.48],[-6.27,8.43],[-2.13,-13.39],[-8.75,14.58],[15.65,-13.84],[22.12,8.82],[-8.21,3.55],[6.14,-4.26],[-3.8,1.07],[26.4,1.38],[4.07,1.63],[1.55,10.02],[-8.0,-8.95],[2.74,-13.82],[-0.73,-18.49],[-6.42,-16.1]];
+var RX_XYZ=[[2.75,4.13,0.05],[1.61,2.61,-4.71],[-0.12,0.62,-2.2],[-0.45,-0.58,0.65],[-0.67,-2.81,3.36],[0.51,4.13,-0.87],[0.61,5.08,0.4],[-2.12,-1.95,-1.02],[1.69,3.38,-0.89],[-0.07,-0.84,-1.76],[-1.87,-2.54,-2.28],[-0.54,-1.94,-2.81],[-0.74,-3.46,-2.78],[0.04,-4.12,-1.63],[-0.96,-4.17,-4.13],[-3.01,0.88,1.19],[-3.08,-0.11,3.52],[-1.19,1.39,2.85],[2.24,3.26,-2.35],[1.19,2.56,-3.24],[-1.36,-0.93,1.82],[0.42,-3.35,4.3],[-2.15,0.3,2.34],[1.26,3.58,-5.43],[2.11,5.08,0.78],[-0.83,-1.08,-0.68],[1.13,1.17,-2.8],[-0.43,-1.5,2.76],[3.91,3.88,0.12],[-1.1,1.28,-2.06],[0.56,0.04,0.73],[-1.65,-3.43,3.11],[0.3,-2.84,5.55],[1.64,-2.97,3.82],[0.37,-4.71,4.3]];
+/* i 32 idrogeni: [x,y,z,indice dell'atomo pesante a cui sono legati].
+   Ricostruiti dalla geometria: ai raggi X non si vedono, ma la molecola vera li ha
+   (C23 H32 F3 N5 O4) ed e' con loro che si riconosce. */
+var RX_H=[[1.22,1.71,-5.18,1],[0.42,4.72,-1.78,5],[0.01,4.69,1.22,6],[0.28,6.09,0.15,6],[-2.27,-2.72,-0.26,7],[-3.0,-1.31,-1.07,7],[1.0,-0.94,-1.59,9],[-2.94,-2.7,-2.45,10],[-0.01,-1.41,-3.6,11],[0.22,-5.17,-1.87,13],[-0.54,-4.06,-0.71,13],[0.99,-3.61,-1.49,13],[-1.01,-3.43,-4.93,14],[-1.89,-4.73,-4.1,14],[-0.13,-4.85,-4.32,14],[-3.21,1.93,1.38,15],[-3.95,0.34,1.13,15],[-2.47,0.78,0.25,15],[-3.3,-1.18,3.46,16],[-4.01,0.45,3.46,16],[-2.58,0.11,4.47,16],[-0.96,1.21,3.9,17],[-1.66,2.37,2.74,17],[-0.27,1.36,2.27,17],[3.16,2.67,-2.34,18],[2.44,4.26,-2.74,18],[0.22,3.05,-3.15,19],[-2.17,-1.62,1.58,20],[1.17,4.41,-4.86,23],[2.51,5.99,0.58,24],[1.34,0.6,-3.61,26],[0.46,-1.56,2.28,27]];
 /* i tre tagli che staccano davvero un pezzo (il quarto ammidico e' dentro un anello) */
 var RX_CUTS={6:{n:'Testa reattiva',s:'la punta che blocca l’enzima',e:3},
              9:{n:'Blocco centrale',s:'il raccordo fra le tasche',e:5},
@@ -9675,7 +9721,7 @@ var RX_WHY={C:'carbonio–carbonio: spezzarlo e’ facile, ricucirlo no.',
    mostrarli tutti e 37 seppelliva la molecola sotto le icone. */
 var RX_SHOW=[5,6,8,9,11,12,19,30,31,32,33];
 var RX_DRAG=46;   /* pixel di trascinamento perche' la forbice passi il legame */
-var RX_COL={C:0x3A4150,N:0x2D6FD6,O:0xC0322B,F:0x27A567};
+var RX_COL={C:0x3A4150,N:0x2D6FD6,O:0xC0322B,F:0x27A567,H:0xECEFF4};
 
 /* in che anello sta ogni atomo: serve per spiegare i legami che reggono */
 var RX_RING=null;
@@ -9703,24 +9749,47 @@ function rx9Left(L){return 3-rx9N(L)}
 
 /* ---- il gesto: si prende la forbice e la si trascina attraverso il legame ---- */
 function rx9Down(L,e){var V=L.v;if(!b2LvCan(L))return false;
-  /* si afferra il LEGAME: la forbice (una sola) ci si posa sopra */
-  var h=b2Pick(L,e,V.bonds);if(!h||!h.length)return false;
-  var k=h[0].object.userData.k;
+  /* 1. si afferra la FORBICE sul banco */
+  var ht=b2Pick(L,e,[V.tool],true);
+  if(ht&&ht.length){V.armed=true;V.grab={x0:e.clientX,y0:e.clientY};
+    if(V.toolLb)V.toolLb.show=false;
+    rx9Marks(L);b2LvStart(L);
+    b2LvSay(L,'Forbice in mano: adesso si vedono gli <b>11 legami</b> su cui si puo’ provare. Portatecela sopra e trascinate.');
+    return true}
+  /* 2. con la forbice in mano si taglia un legame */
+  if(!V.armed)return false;
+  /* si mira SOLO ai legami tagliabili: in 3D quelli dietro sarebbero irraggiungibili
+     perche' il raggio prende per primo un legame qualunque davanti */
+  var tg=[];RX_SHOW.forEach(function(i){if(V.cut.indexOf(i)<0)tg.push(V.bonds[i])});
+  var h=b2Pick(L,e,tg);
+  var k;
+  if(h&&h.length)k=h[0].object.userData.k;
+  else{
+    /* nessun legame preso di mira: prendo la forbice piu' vicina al dito sullo schermo */
+    var r=L.S.el.getBoundingClientRect(),best=-1,bd=42;
+    RX_SHOW.forEach(function(i){if(V.cut.indexOf(i)>=0)return;
+      var q=V.bonds[i].position.clone();var off=V.bondOff&&V.bondOff[i];if(off)q.add(off);
+      q.project(L.S.c);
+      var sx=r.left+(q.x+1)/2*r.width,sy=r.top+(1-q.y)/2*r.height;
+      var dd=Math.hypot(e.clientX-sx,e.clientY-sy);
+      if(dd<bd){bd=dd;best=i}});
+    if(best<0)return false;k=best}
   if(k===undefined||V.cut.indexOf(k)>=0||RX_SHOW.indexOf(k)<0)return false;
-  /* la corsa si misura in pixel sullo schermo: cosi' il gesto e' lo stesso
-     qualunque sia l'inclinazione della vista */
   V.drag={k:k,x0:e.clientX,y0:e.clientY,run:0,fired:0};
   rx9Hold(L,k,0);
   return true}
-function rx9Move(L,e){var V=L.v,d=V.drag;if(!d)return;
+function rx9Move(L,e){var V=L.v;
+  /* la forbice segue il dito mentre la si porta in giro */
+  if(V.grab&&V.tool){var p=b2Plane(L,e,V.tool.position.z);
+    if(p){V.tool.position.x=p.x;V.tool.position.y=p.y}}
+  var d=V.drag;if(!d)return;
   d.run=Math.hypot(e.clientX-d.x0,e.clientY-d.y0);
   rx9Hold(L,d.k,Math.min(1,d.run/RX_DRAG));
   if(d.run>=RX_DRAG&&!d.fired){d.fired=1;rx9Cut(L,d.k)}}
-function rx9Up(L){var V=L.v,d=V.drag;if(!d)return;
+function rx9Up(L){var V=L.v,d=V.drag;V.grab=null;
+  if(!d)return;
   if(!d.fired&&d.run>8)b2LvSay(L,'Trascinate piu’ a fondo: la forbice deve passare il legame da parte a parte.');
   V.drag=null;rx9Hold(L,-1,0)}
-/* la forbice: un'etichetta sul legame, che si chiude man mano che si trascina.
-   In HTML e non in 3D: al proiettore si legge sempre, e non finisce mai dietro un atomo. */
 function rx9Hold(L,k,bite){var V=L.v;
   V.hold=(k<0||V.cut.indexOf(k)>=0)?-1:k;V.bite=bite||0;
   rx9Marks(L)}
@@ -9734,13 +9803,42 @@ function rx9Marks(L){var V=L.v;if(!V.bonds||!V.bonds.length)return;
     if(V.cut.indexOf(k)>=0){if(m)m.show=false;return}
     if(!m){m=V.marks[k]=b2Lbl(L,V.bonds[k].position.clone(),'','rx-cut');m._k=k}
     m.p=V.bonds[k].position.clone();
+    var off=V.bondOff&&V.bondOff[k];if(off)m.p.add(off);
     var on=(V.hold===k),pct=on?Math.round(V.bite*100):0;
     var good=(L.step>0&&RX_CUTS[k]);
     m.c='rx-cut'+(on?' hold':'')+(good?' amm':'')+(V.bite>=1&&on?' on':'');
     m.h=M3_IC('scissors')+(on?'<i style="width:'+pct+'%"></i>':'');
-    m.show=true;
+    /* si vedono solo quando la forbice e' in mano: cosi' la molecola resta pulita */
+    m.show=!!V.armed;
     if(m.e){m.e.className=m.c;m.e.innerHTML=m.h}});
   b2LvLabels(L)}
+
+/* la forbice: modello 3D vero (Poly Pizza, CC0), appoggiato sul banco di lato.
+   Finche' non arriva si mostra una sagoma, cosi' il livello e' giocabile lo stesso. */
+function rx9Tool(L){var T=L.S.T,g=new T.Group();
+  var ph=new T.Mesh(new T.BoxGeometry(26,7,2.5),b2Mat(L,0xC9342B,{roughness:.5}));
+  ph.castShadow=true;g.add(ph);g.userData.ph=ph;
+  g.userData.pick=1;g.userData.tool=1;
+  L.S.root.add(g);
+  var fit=function(gl){
+      var m=gl.scene;
+      var bb=new T.Box3().setFromObject(m),sz=bb.getSize(new T.Vector3());
+      var k=36/Math.max(sz.x,sz.y,sz.z);m.scale.setScalar(k);
+      bb.setFromObject(m);var c=bb.getCenter(new T.Vector3());
+      m.position.sub(c);
+      /* il modello nasce in piedi sull'asse z: lo corico sul banco, di piatto */
+      m.rotation.x=-Math.PI/2;
+      m.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+        o.material=b2Mat(L,0xC9342B,{roughness:.42,metalness:.15});}});
+      g.remove(ph);g.add(m);g.userData.ph=null;};
+  /* il modello arriva come script (base64): da file:// fetch e' vietato, uno script no */
+  var go=function(){if(!L.S.GLTF||!window.RX_GLB)return;
+    new L.S.GLTF().parse(b2B64(RX_GLB),'',fit,function(){ /* resta la sagoma */ })};
+  if(window.RX_GLB)go();else afLoadScript('img/game/3d/scissors-glb.js',go,function(){});
+  return g}
+/* da data-url base64 a ArrayBuffer */
+function b2B64(u){var s=atob(u.slice(u.indexOf(',')+1)),n=s.length,a=new Uint8Array(n);
+  for(var i=0;i<n;i++)a[i]=s.charCodeAt(i);return a.buffer}
 
 /* ---- il taglio ---- */
 function rx9Cut(L,k){var V=L.v;
@@ -9837,14 +9935,25 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
    coach:{h:'Non e’ magia: e’ velocita’ e memoria',p:'Due motivi, e nessuno e’ «l’AI e’ piu’ intelligente». Primo: prova <b>migliaia di strade al secondo</b>, voi una ogni qualche secondo. Secondo: ha in memoria <b>milioni di reazioni gia’ riuscite</b>, quindi sa subito quali tagli si sanno ricucire. Quello che non sa e’ se la reazione funzionera’ <b>su questa molecola</b>: quello lo dice solo il laboratorio.'},
    key:'1 243 strade in pochi secondi su un portatile. Le tenute sono gli stessi legami ammidici trovati dalla classe. Messaggio: la macchina da’ velocita’ e memoria, la verifica resta umana.'}],
  reset:function(L){L.v={cut:[],miss:[],tries:0,blind:0,smart:0,aiN:0,aiMs:0,race:0,raceDone:0,rows:[],sc:[],bonds:[],bits:[],marks:[],drag:null,shake:null}},
- build:function(L){var T=L.S.T,V=L.v,K=2.0;   /* K: angstrom -> unita' del banco */
+ build:function(L){var T=L.S.T,V=L.v,K=5.6;   /* K: angstrom -> unita' del banco */
   if(L.step===1){V.cut=[];V.miss=[]}
   if(L.step===2)V.cut=RX_GOOD.slice();
-  /* z e' l'alto nel banco: la molecola si sdraia nel piano x-y, appoggiata sopra */
-  var P=RX_XY.map(function(q){return new T.Vector3(q[0]*K,q[1]*K,4)});
-  /* gli atomi */
+  /* la forma 3D VERA, quella del conformero: x-y sul banco, z verso l'alto.
+     Si gira con il mouse, come sul visualizzatore. */
+  var P=RX_XYZ.map(function(q){return new T.Vector3(q[0]*K,q[1]*K,q[2]*K)});
+  var cz=0;P.forEach(function(p){cz=Math.min(cz,p.z)});
+  P.forEach(function(p){p.z-=cz-14});
+  /* gli atomi pesanti */
   RX_AT.forEach(function(a,i){var r=a[1]==='C'?2.5:a[1]==='F'?2.2:2.7;
     b2Mesh(L,new T.SphereGeometry(r,16,12),b2Mat(L,RX_COL[a[1]]||0x888888,{roughness:.35}),[P[i].x,P[i].y,P[i].z],true)});
+  /* i 32 idrogeni, piccoli e bianchi: sono loro a dare alla molecola la forma vera */
+  var HP=RX_H.map(function(q){var p=new T.Vector3(q[0]*K,q[1]*K,q[2]*K);p.z-=cz-14;return p});
+  HP.forEach(function(p,i){
+    b2Mesh(L,new T.SphereGeometry(1.5,12,9),b2Mat(L,0xFFFFFF,{roughness:.3,clearcoat:.6,emissive:0x303640,emissiveIntensity:.35}),[p.x,p.y,p.z],false);
+    var a=P[RX_H[i][3]],mid=a.clone().lerp(p,.5),len=a.distanceTo(p);
+    var cy=new T.Mesh(new T.CylinderGeometry(.55,.55,len,8),b2Mat(L,0x9AA3B0,{roughness:.55}));
+    cy.position.copy(mid);cy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),p.clone().sub(a).normalize());
+    L.S.root.add(cy)});
   /* i legami */
   V.bonds=RX_BO.map(function(b,k){var a=P[b[0]],c=P[b[1]],mid=a.clone().lerp(c,.5),len=a.distanceTo(c);
     var cy=new T.Mesh(new T.CylinderGeometry(1.5,1.5,len,12),b2Mat(L,0x59616E,{roughness:.5}));
@@ -9852,24 +9961,49 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
     cy.castShadow=true;cy.userData.k=k;cy.userData.pick=1;
     var dir=c.clone().sub(a);cy.userData.ang=Math.atan2(dir.x,dir.z)+Math.PI/2;
     L.S.root.add(cy);return cy});
+  /* ogni forbice puo' stare al centro del legame o spostata verso un capo:
+     scelgo la posizione piu' lontana dalle altre gia' piazzate */
+  var cand=[0,0.28,-0.28],placed=[];
+  V.bondOff={};
+  RX_SHOW.forEach(function(k){var e=RX_BO[k],a=P[e[0]],c=P[e[1]],mid=V.bonds[k].position;
+    var d=c.clone().sub(a),len=d.length();d.normalize();
+    var best=null,bestD=-1;
+    cand.forEach(function(t){
+      var p=mid.clone().add(d.clone().multiplyScalar(len*t));
+      var near=1e9;placed.forEach(function(q){near=Math.min(near,p.distanceTo(q))});
+      if(near>bestD){bestD=near;best={t:t,p:p}}});
+    placed.push(best.p);
+    V.bondOff[k]=d.clone().multiplyScalar(len*best.t)});
   V.sc=[];V.holdLb=null;V.hold=-1;
   /* i pezzi staccati, sul ripiano in fondo */
   var ks=Object.keys(RX_CUTS);
   V.bits=ks.map(function(ks2,n){var k=+ks2,g=new T.Group();
-    var m=b2Mesh(L,new T.BoxGeometry(24,13,7),b2Mat(L,0x3FBF7F,{roughness:.5}),[3-46+n*46,47,6],true);
+    var m=b2Mesh(L,new T.BoxGeometry(22,12,7),b2Mat(L,0x3FBF7F,{roughness:.5}),[3-42+n*42,54,8],true);
     g.add(m);g.userData.k=k;g.visible=false;L.S.root.add(g);
-    g.userData.lb=b2Lbl(L,new T.Vector3(3-46+n*46,47,14),'<b>'+RX_CUTS[k].n+'</b> · '+RX_CUTS[k].e+' €','lp-mk g');
+    g.userData.lb=b2Lbl(L,new T.Vector3(3-42+n*42,54,18),'<b>'+RX_CUTS[k].n+'</b> · '+RX_CUTS[k].e+' €','lp-mk g');
     g.userData.lb.show=false;return g});
   if(L.step>0)RX_GOOD.forEach(function(k){
     b2Lbl(L,V.bonds[k].position.clone().add(new T.Vector3(0,0,9)),'<b>ammidico</b>','lp-mk s')});
+  /* centro e raggio della molecola: servono per inquadrarla sempre giusta */
+  var bb=new T.Box3();P.forEach(function(p){bb.expandByPoint(p)});
+  V.ctr=bb.getCenter(new T.Vector3());
+  V.rad=0;P.forEach(function(p){V.rad=Math.max(V.rad,p.distanceTo(V.ctr))});
+  HP.forEach(function(p){V.rad=Math.max(V.rad,p.distanceTo(V.ctr))});V.rad+=10;
+  /* la forbice sul banco, a destra della molecola */
+  V.tool=rx9Tool(L);
+  V.toolHome=new T.Vector3(V.ctr.x+V.rad*0.72,V.ctr.y-V.rad*0.46,8);
+  V.tool.position.copy(V.toolHome);V.tool.rotation.set(0,0,-0.35);
+  V.armed=false;
+  V.toolLb=b2Lbl(L,V.toolHome.clone().add(new T.Vector3(0,0,13)),'<b>Prendete la forbice</b>','lp-mk s');
+  V.rad=Math.max(V.rad,V.toolHome.distanceTo(V.ctr)+18);
   V.marks=[];rx9Paint(L)},
  view:function(L){var el=L.S&&L.S.el,w=el?el.clientWidth:1000,h=el?(el.clientHeight||1):700;
-  /* la molecola e' larga ~95 e alta ~69, centro x +5: lascio margine per gli attrezzi
-     in basso e per la linguetta del diario a destra */
-  var fov=32*Math.PI/180,ar=Math.max(.4,w/h),pad=w<560?.88:1;
-  var dW=(128*pad/2)/Math.tan(fov/2)/ar,dH=(112*pad/2)/Math.tan(fov/2);
-  var d=Math.max(120,Math.max(dW,dH)*1.04);
-  return [[3,-d*.30,d*.93],[3,0,0]]},
+  var V=L.v,T=L.S.T,c=V.ctr||new T.Vector3(2,1,44),R=V.rad||40;
+  var fov=32*Math.PI/180,ar=Math.max(.4,w/h);
+  /* distanza che fa stare la sfera che contiene la molecola, in larghezza e altezza */
+  var d=Math.max(R/Math.sin(fov/2), R/Math.sin(Math.atan(Math.tan(fov/2)*ar)))*0.92;
+  /* tre quarti, come il visualizzatore: si vede la profondita' e si puo' girare */
+  return [[c.x,c.y-d*.60,c.z+d*.66],[c.x,c.y,c.z]]},
  down:rx9Down,move:rx9Move,
  up:function(L,e,was,tap){rx9Up(L)},
  leave:function(L){rx9Up(L)},
