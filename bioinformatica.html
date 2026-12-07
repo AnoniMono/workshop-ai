@@ -9997,7 +9997,11 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
   HP.forEach(function(p){V.rad=Math.max(V.rad,p.distanceTo(V.ctr))});V.rad+=10;
   /* la forbice sul banco, a destra della molecola */
   V.tool=rx9Tool(L);
-  V.toolHome=new T.Vector3(V.ctr.x+V.rad*0.72,V.ctr.y-V.rad*0.46,8);
+  /* su schermo stretto la forbice va a SINISTRA: in basso a destra del 3D ci sono
+     i pulsanti «Come si fa» e «Vista», che la coprirebbero */
+  var narrow=L.S.el.clientWidth<700;
+  V.toolHome=new T.Vector3(V.ctr.x+V.rad*(narrow?-0.72:0.72),
+                           V.ctr.y-V.rad*(narrow?0.30:0.46),8);
   V.tool.position.copy(V.toolHome);V.tool.rotation.set(0,0,-0.35);
   V.armed=false;
   V.toolLb=b2Lbl(L,V.toolHome.clone().add(new T.Vector3(0,0,13)),'<b>Prendete la forbice</b>','lp-mk s');
