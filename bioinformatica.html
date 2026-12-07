@@ -9686,7 +9686,8 @@ function af8Ans(k){var L=B2L.sAFG;if(!b2LvCan(L)||L.v.ans>=0)return;b2LvStart(L)
   else b2LvNo(L,k===0?'AlphaFold ha visto molte proteine simili: il cuore lo prevede benissimo. Il problema è un altro.':'La lunghezza non c’entra: il cuore è lungo 200 amminoacidi ed è blu.')}
 
 /* ================= Livello 9 · La retrosintesi: smontare il nirmatrelvir =================
-   La molecola e' quella VERA: i 35 atomi del ligando 4WI della struttura 8H82, le stesse
+   La molecola e' quella VERA: i 35 atomi pesanti del ligando 4WI della struttura 8H82,
+   piu' i 32 idrogeni ricostruiti (67 in tutto, C23H32F3N5O4), le stesse
    coordinate che la classe ha gia' visto nel livello 4. I legami sono dedotti dalle distanze
    e i 4 legami ammidici li trova la chimica, non li scegliamo noi.
    Passo 1  a tentativi: si trascina la forbice sul legame. Se il legame regge, trema: si perde
@@ -9917,8 +9918,9 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
  nextT:'Avanti: il quiz finale',
  steps:[
   {n:'A tentativi',k:'Passo 1 · Senza la regola',h:'Dove si taglia?',
-   p:'Questa e’ la molecola <b>vera</b>: 35 atomi, gli stessi che avete visto nella tasca della Mpro. Grigio il carbonio, blu l’azoto, rosso l’ossigeno, verde il fluoro. Per fabbricarla bisogna staccarne <b>3 pezzi</b> che si comprano gia’ pronti. Le <b>forbici rosse</b> segnano gli <b>11 legami</b> che potrebbero staccare un pezzo: nessuno vi ha detto quali cedono davvero.',
-   d:function(L){return 'Trascinate una forbice attraverso il legame. Pezzi staccati: '+rx9N(L)+' di 3 · tentativi: '+L.v.tries+'.'},
+   p:'Questa e’ la molecola <b>vera</b>, quella che avete visto nella tasca della Mpro: <b>67 atomi</b> fra cui 32 idrogeni, le palline bianche. Grigio il carbonio, blu l’azoto, rosso l’ossigeno, verde il fluoro. Gira piano, cosi’ si vedono anche gli atomi dietro. Per fabbricarla bisogna staccarne <b>3 pezzi</b> che si comprano gia’ pronti: prendete la <b>forbice</b> sul banco e vi mostrera’ dove si puo’ provare a tagliare.',
+
+   d:function(L){return (L.v.armed?'Trascinate la forbice attraverso un legame.':'Prendete la forbice sul banco: compariranno gli <b>11 legami</b> su cui si puo’ provare.')+' Pezzi staccati: '+rx9N(L)+' di 3 · tentativi: '+L.v.tries+'.'},
    di:'scissors',
    coach:{h:'Si taglia trascinando, non cliccando',p:'Prendete una <b>forbice</b> e trascinatela attraverso il legame, da parte a parte: appoggiarla non basta. Se il legame <b>regge</b>, trema e il pezzo resta attaccato: avete perso un tentativo, e vi dico perche’ non cede. <b>Contateli</b>: e’ esattamente quello che facevano i chimici prima del 1960, per giorni, su carta. Girate la molecola con il mouse per vedere i legami nascosti.'},
    key:'I 3 legami che cedono sono <b>ammidici</b> (C–N con l’ossigeno accanto): staccano la testa reattiva, il blocco centrale e il cappuccio CF₃. Tutti gli altri reggono. La classe di solito ci arriva in 8–14 tentativi: quel numero serve per il confronto del passo 3.'},
@@ -9943,24 +9945,28 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
   var P=RX_XYZ.map(function(q){return new T.Vector3(q[0]*K,q[1]*K,q[2]*K)});
   var cz=0;P.forEach(function(p){cz=Math.min(cz,p.z)});
   P.forEach(function(p){p.z-=cz-14});
+  /* la molecola sta in un gruppo suo, cosi' puo' girare senza trascinarsi dietro
+     la forbice e i ripiani. Centro il gruppo sul baricentro: gira su se' stessa. */
+  V.mol=new T.Group();L.S.root.add(V.mol);
+  var addMol=function(o){V.mol.add(o);return o};
   /* gli atomi pesanti */
   RX_AT.forEach(function(a,i){var r=a[1]==='C'?2.5:a[1]==='F'?2.2:2.7;
-    b2Mesh(L,new T.SphereGeometry(r,16,12),b2Mat(L,RX_COL[a[1]]||0x888888,{roughness:.35}),[P[i].x,P[i].y,P[i].z],true)});
+    addMol(b2Mesh(L,new T.SphereGeometry(r,16,12),b2Mat(L,RX_COL[a[1]]||0x888888,{roughness:.35}),[P[i].x,P[i].y,P[i].z],true))});
   /* i 32 idrogeni, piccoli e bianchi: sono loro a dare alla molecola la forma vera */
   var HP=RX_H.map(function(q){var p=new T.Vector3(q[0]*K,q[1]*K,q[2]*K);p.z-=cz-14;return p});
   HP.forEach(function(p,i){
-    b2Mesh(L,new T.SphereGeometry(1.5,12,9),b2Mat(L,0xFFFFFF,{roughness:.3,clearcoat:.6,emissive:0x303640,emissiveIntensity:.35}),[p.x,p.y,p.z],false);
+    addMol(b2Mesh(L,new T.SphereGeometry(1.5,12,9),b2Mat(L,0xFFFFFF,{roughness:.3,clearcoat:.6,emissive:0x303640,emissiveIntensity:.35}),[p.x,p.y,p.z],false));
     var a=P[RX_H[i][3]],mid=a.clone().lerp(p,.5),len=a.distanceTo(p);
     var cy=new T.Mesh(new T.CylinderGeometry(.55,.55,len,8),b2Mat(L,0x9AA3B0,{roughness:.55}));
     cy.position.copy(mid);cy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),p.clone().sub(a).normalize());
-    L.S.root.add(cy)});
+    addMol(cy)});
   /* i legami */
   V.bonds=RX_BO.map(function(b,k){var a=P[b[0]],c=P[b[1]],mid=a.clone().lerp(c,.5),len=a.distanceTo(c);
     var cy=new T.Mesh(new T.CylinderGeometry(1.5,1.5,len,12),b2Mat(L,0x59616E,{roughness:.5}));
     cy.position.copy(mid);cy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),c.clone().sub(a).normalize());
     cy.castShadow=true;cy.userData.k=k;cy.userData.pick=1;
     var dir=c.clone().sub(a);cy.userData.ang=Math.atan2(dir.x,dir.z)+Math.PI/2;
-    L.S.root.add(cy);return cy});
+    addMol(cy);return cy});
   /* ogni forbice puo' stare al centro del legame o spostata verso un capo:
      scelgo la posizione piu' lontana dalle altre gia' piazzate */
   var cand=[0,0.28,-0.28],placed=[];
@@ -9995,6 +10001,11 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
   V.tool.position.copy(V.toolHome);V.tool.rotation.set(0,0,-0.35);
   V.armed=false;
   V.toolLb=b2Lbl(L,V.toolHome.clone().add(new T.Vector3(0,0,13)),'<b>Prendete la forbice</b>','lp-mk s');
+  /* il gruppo gira attorno al centro della molecola: sposto i figli di -centro
+     e il gruppo di +centro, cosi' la rotazione e' sul posto e non un'orbita */
+  V.mol.children.forEach(function(o){o.position.sub(V.ctr)});
+  V.mol.position.copy(V.ctr);
+  V.spin=0;
   V.rad=Math.max(V.rad,V.toolHome.distanceTo(V.ctr)+18);
   V.marks=[];rx9Paint(L)},
  view:function(L){var el=L.S&&L.S.el,w=el?el.clientWidth:1000,h=el?(el.clientHeight||1):700;
@@ -10008,6 +10019,11 @@ var RX_L={id:'sPX',num:9,p:'rx',name:'La retrosintesi',ic:'scissors',
  up:function(L,e,was,tap){rx9Up(L)},
  leave:function(L){rx9Up(L)},
  tick:function(L,dt,t){var V=L.v;
+  /* la molecola e' ripiegata su se stessa: girando piano scopre a turno gli atomi
+     nascosti. Si ferma appena si prende la forbice, per non far inseguire un
+     bersaglio in movimento, e resta ferma per tutto il resto del livello. */
+  if(V.mol&&!V.armed&&!V.drag&&!L.done&&!B2_REDUCE){
+    V.spin=(V.spin||0)+dt*0.22;V.mol.rotation.z=V.spin}
   /* il legame che ha retto trema: si vede che non ha ceduto */
   if(V.shake!=null){var cy=V.bonds[V.shake],k=(performance.now()-V.shakeT)/420;
    if(cy){if(k>=1){cy.position.x=cy.userData.hx;V.shake=null}
