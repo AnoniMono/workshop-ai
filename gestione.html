@@ -117,6 +117,9 @@ dialog h2{margin:0 0 var(--s1);font:800 1.7rem/1.1 var(--sans);letter-spacing:-.
   table.cards tr.day{display:block;border:0;padding:var(--s2) 0 0}
   .acts{justify-content:flex-start}
 }
+/* esito dell'invio, visibile da qualsiasi punto della pagina */
+.toast{position:fixed;left:16px;right:16px;bottom:24px;z-index:50;width:fit-content;max-width:36rem;margin:0 auto;padding:14px 20px;background:var(--ink);color:#fff;border-radius:6px;font:600 .95rem/1.4 var(--sans);box-shadow:0 12px 32px rgba(22,17,31,.25)}
+.toast.bad{background:#7A1410}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -154,7 +157,7 @@ dialog h2{margin:0 0 var(--s1);font:800 1.7rem/1.1 var(--sans);letter-spacing:-.
       <form class="addf" id="fAdd" novalidate>
         <div><label for="aN">Nome e cognome</label><input id="aN" maxlength="80" required></div>
         <div><label for="aM">Email</label><input id="aM" type="email" maxlength="120"></div>
-        <button class="btn main">Crea il codice</button>
+        <button class="btn main">Crea e manda il codice</button>
       </form>
       <p class="msg" id="aMsg" role="status" aria-live="polite"></p>
     </details>
@@ -175,9 +178,11 @@ dialog h2{margin:0 0 var(--s1);font:800 1.7rem/1.1 var(--sans);letter-spacing:-.
 
 <dialog id="dCode" aria-labelledby="dT">
   <h2 id="dT"></h2>
+  <p class="warnline" id="dErr" hidden></p>
   <p class="code" id="dC"></p>
   <div class="row"><a class="btn main" id="dMail" href="#">Scrivi l’email</a><button class="btn" id="dCopy" type="button">Copia il codice</button><button class="btn" id="dClose" type="button">Chiudi</button></div>
 </dialog>
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
 
 <script src="lib/supabase-js-2.45.4/supabase.js"></script>
 <script>
@@ -233,7 +238,7 @@ function draw(){
   $('reqs').innerHTML=reqs.length?reqs.map(function(q){return '<div class="req">'+
       '<div><b>'+esc(q.name)+'</b>'+(q.school?'<span class="sub">'+esc(q.school)+'</span>':'')+'</div>'+
       '<div><a href="mailto:'+esc(q.email)+'">'+esc(q.email)+'</a><span class="when" style="display:block">chiesto il '+esc(short(q.created_at))+' alle '+esc(hm(q.created_at))+'</span></div>'+
-      '<div class="act"><button class="btn main" data-ok="'+q.id+'" type="button">Approva e crea il codice</button><button class="btn warn" data-no="'+q.id+'" type="button">Rifiuta</button></div>'+
+      '<div class="act"><button class="btn main" data-ok="'+q.id+'" type="button">Manda il codice</button><button class="btn warn" data-no="'+q.id+'" type="button">Rifiuta</button></div>'+
       (q.note?'<p class="note">'+esc(q.note)+'</p>':'')+'</div>'}).join(''):'<p class="empty">Nessuna richiesta in attesa.</p>';
 
   $('cT').textContent=T.length||'';
@@ -272,8 +277,8 @@ $('csv').addEventListener('click',function(){
 
 /* -------------------------------------------------------- azioni --- */
 function teacher(id){return (D.teachers||[]).filter(function(t){return t.id==id})[0]||{}}
-function showCode(name,email,code,isNew){
-  $('dT').textContent=name;
+function showCode(name,email,code,isNew,err){
+  $('dT').textContent=name;$('dErr').hidden=!err;$('dErr').textContent=err?'L’email non è partita ('+err+'). Mandala tu:':'';
   $('dC').textContent=code;
   var body='Gentile '+name+',\n\necco il suo codice docente personale per il workshop di intelligenza artificiale:\n\n'+code+'\n\n'+
     'Apra la pagina dei moduli: '+SITE+'docente.html\n'+
@@ -287,9 +292,9 @@ $('dCode').addEventListener('close',function(){$('dC').textContent='';load()});
 
 document.addEventListener('click',function(e){var b=e.target.closest('button[data-ok],button[data-no],button[data-new],button[data-rev],button[data-del]');if(!b)return;
   var d=b.dataset;
-  if(d.ok){var q=D.requests.filter(function(x){return x.id==d.ok})[0];call('dz_approve',{p_req:+d.ok},b).then(function(j){showCode(q.name,q.email,j.code)},function(){})}
+  if(d.ok)deliver('approve',{req:+d.ok},b)
   else if(d.no){if(confirm('Rifiutare la richiesta? Il docente non riceve nessun messaggio.'))call('dz_reject',{p_req:+d.no},b).then(load,function(){})}
-  else if(d.new){var t=teacher(d.new);if(confirm('Nuovo codice per '+t.name+'?\n\nIl codice di adesso smette subito di valere, anche sui PC dove è aperto.'))call('dz_newcode',{p_teacher:+d.new},b).then(function(j){showCode(t.name,t.email,j.code,true)},function(){})}
+  else if(d.new){var t=teacher(d.new);if(confirm('Nuovo codice per '+t.name+'?\n\nQuello di adesso smette subito di valere. Il nuovo parte per email.'))deliver('newcode',{teacher:+d.new},b,true)}
   else if(d.rev){var t2=teacher(d.rev);if(confirm('Bloccare '+t2.name+'?\n\nIl codice smette di valere e i PC dove è aperto tornano alla schermata d’accesso entro un minuto. Il registro resta.'))call('dz_revoke',{p_teacher:+d.rev},b).then(load,function(){})}
   else if(d.del){var t3=teacher(d.del);if(confirm('Cancellare '+t3.name+' e tutto il suo registro?\n\nNon si può annullare.'))call('dz_forget',{p_teacher:+d.del},b).then(load,function(){})}});
 
@@ -306,14 +311,31 @@ function hashGo(){var h=location.hash.slice(1),m=/^(approva|rifiuta)=(\d+)$/.exe
   if(!q){say($('gMsg'),'Questa richiesta non c’è più.');return}
   if(q.status!=='attesa'){say($('gMsg'),'La richiesta di '+q.name+' è già stata '+q.status+'.');return}
   setTimeout(function(){
-    if(m[1]==='approva'){if(confirm('Approvare la richiesta di '+q.name+' ('+q.email+')?\n\nSi crea il codice e si apre l’email da mandare.'))
-      call('dz_approve',{p_req:q.id}).then(function(j){showCode(q.name,q.email,j.code)},function(){})}
+    if(m[1]==='approva'){if(confirm('Mandare il codice a '+q.name+' ('+q.email+')?'))deliver('approve',{req:q.id})}
     else if(confirm('Rifiutare la richiesta di '+q.name+' ('+q.email+')?\n\nIl docente non riceve nessun messaggio.'))call('dz_reject',{p_req:q.id}).then(load,function(){})},350)}
 addEventListener('hashchange',hashGo);
 
 $('fAdd').addEventListener('submit',function(e){e.preventDefault();var n=$('aN').value.trim(),m=$('aM').value.trim(),b=this.querySelector('button');
   if(n.length<2){say($('aMsg'),'Scrivi nome e cognome.');$('aN').focus();return}
-  call('dz_make',{p_name:n,p_school:null,p_email:m},b).then(function(j){$('fAdd').reset();say($('aMsg'),'');showCode(n,m,j.code)},function(){})});
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){say($('aMsg'),'Scrivi l’email.');$('aM').focus();return}
+  say($('aMsg'),'');deliver('make',{name:n,email:m},b).then(function(j){if(j)$('fAdd').reset()})});
+
+/* crea o rinnova il codice e lo manda per email (funzione dz-telegram, dal Gmail di Martina).
+   Se l'email non parte, il codice compare nella finestra per mandarlo a mano. */
+var tT=null;
+function toast(msg,bad){var e=$('toast');e.textContent=msg;e.className='toast'+(bad?' bad':'');e.hidden=false;clearTimeout(tT);tT=setTimeout(function(){e.hidden=true},bad?9000:5000)}
+function deliver(action,args,btn,isNew){
+  if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent='Invio…'}
+  function done(){if(btn){btn.disabled=false;btn.textContent=btn.dataset.t}}
+  return sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;
+    return fetch(API+'/functions/v1/dz-telegram',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+(s?s.access_token:'')},
+      body:JSON.stringify(Object.assign({action:action},args))})})
+  .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j||{}}})})
+  .then(function(x){done();
+    if(!x.ok){toast('Non riuscito: '+(x.j.error||'errore'),true);return null}
+    if(x.j.sent){toast('Codice mandato a '+x.j.email+'.');load();return x.j}
+    showCode(x.j.name,x.j.email,x.j.code,isNew,x.j.error);return x.j},
+  function(){done();toast('Nessuna connessione. Riprova.',true);return null})}
 })();
 </script>
 </body>
