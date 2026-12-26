@@ -22,13 +22,15 @@ create table if not exists public.dz_owners(
 create table if not exists public.dz_requests(
   id         bigint generated always as identity primary key,
   name       text not null,
-  school     text not null,
+  school     text,
   email      text not null,
   note       text,
   created_at timestamptz not null default now(),
   status     text not null default 'attesa' check (status in ('attesa','approvata','rifiutata')),
   teacher_id bigint
 );
+-- la scuola non si chiede più: colonna facoltativa anche sui database già creati
+alter table public.dz_requests alter column school drop not null;
 
 -- docenti con un codice. Il codice non è salvato: solo la sua impronta (sha-256)
 create table if not exists public.dz_teachers(
@@ -143,10 +145,10 @@ create policy dz_upd  on public.vote_rooms for update to anon, authenticated
 -- richiesta di un codice (dal riquadro «Non hai un codice?»)
 create or replace function public.dz_request(p_name text, p_school text, p_email text, p_note text default null)
 returns boolean language plpgsql volatile security definer set search_path = '' as $$
-declare n text := btrim(coalesce(p_name,'')); s text := btrim(coalesce(p_school,''));
+declare n text := btrim(coalesce(p_name,'')); s text := nullif(btrim(coalesce(p_school,'')),'');
         e text := lower(btrim(coalesce(p_email,''))); x text := nullif(btrim(coalesce(p_note,'')),'');
 begin
-  if length(n) not between 2 and 80 or length(s) not between 2 and 120
+  if length(n) not between 2 and 80 or length(coalesce(s,'')) > 120
      or length(e) > 120 or e !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
      or length(coalesce(x,'')) > 500 then
     raise exception 'dati' using errcode = '22023';

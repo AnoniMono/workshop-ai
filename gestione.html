@@ -92,13 +92,13 @@ tr.day td{padding:var(--s3) 0 8px;border-bottom:0;font:700 .8rem/1 var(--mono);l
 
 details.add{margin-top:var(--s3)}
 details.add summary{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--viola);cursor:pointer}
-.addf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:var(--s2);align-items:end;margin-top:var(--s2)}
+.addf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:var(--s2);align-items:end;margin-top:var(--s2)}
 
 /* codice appena creato */
 dialog{max-width:min(40rem,92vw);padding:var(--s4);border:0;border-radius:8px;background:#fff;color:var(--ink);box-shadow:0 24px 60px rgba(22,17,31,.28)}
 dialog::backdrop{background:rgba(22,17,31,.55)}
 dialog h2{margin:0 0 var(--s1);font:800 1.7rem/1.1 var(--sans);letter-spacing:-.03em}
-.code{margin:var(--s3) 0;padding:var(--s3);background:var(--v50);border-radius:6px;font:700 clamp(1.6rem,4vw,2.4rem)/1 var(--mono);letter-spacing:.1em;text-align:center;user-select:all}
+.code{margin:var(--s3) 0;padding:var(--s3);background:var(--v50);border-radius:6px;font:700 clamp(1.15rem,5.6vw,2.4rem)/1 var(--mono);letter-spacing:.06em;white-space:nowrap;text-align:center;user-select:all}
 .row{display:flex;gap:var(--s1);flex-wrap:wrap}
 .warnline{margin:var(--s2) 0 0;color:var(--soft);font-size:.92rem}
 
@@ -129,7 +129,6 @@ dialog h2{margin:0 0 var(--s1);font:800 1.7rem/1.1 var(--sans);letter-spacing:-.
 <!-- accesso della proprietaria -->
 <section id="vLogin">
   <h1>Gestione docenti</h1>
-  <p class="lead">Richieste di accesso, codici personali e registro di chi usa le presentazioni. Riservata alla proprietaria del materiale.</p>
   <form class="login" id="fLogin" novalidate>
     <div><label for="lEm">Email</label><input id="lEm" type="email" autocomplete="username" required></div>
     <div><label for="lPw">Password</label><input id="lPw" type="password" autocomplete="current-password" required></div>
@@ -151,10 +150,9 @@ dialog h2{margin:0 0 var(--s1);font:800 1.7rem/1.1 var(--sans);letter-spacing:-.
   <section class="blk" aria-labelledby="hT">
     <div class="head"><h2 id="hT">Docenti <small id="cT"></small></h2></div>
     <div class="tw"><table class="cards" id="tT"><thead><tr><th>Docente</th><th>Email</th><th>Stato</th><th>Ultimo uso</th><th class="n">Utilizzi</th><th><span class="sr" style="position:absolute;left:-9999px">Azioni</span></th></tr></thead><tbody></tbody></table></div>
-    <details class="add"><summary>Aggiungi un docente a mano</summary>
+    <details class="add" id="addBox"><summary>Aggiungi un docente a mano</summary>
       <form class="addf" id="fAdd" novalidate>
         <div><label for="aN">Nome e cognome</label><input id="aN" maxlength="80" required></div>
-        <div><label for="aS">Scuola</label><input id="aS" maxlength="120"></div>
         <div><label for="aM">Email</label><input id="aM" type="email" maxlength="120"></div>
         <button class="btn main">Crea il codice</button>
       </form>
@@ -176,12 +174,9 @@ dialog h2{margin:0 0 var(--s1);font:800 1.7rem/1.1 var(--sans);letter-spacing:-.
 </div>
 
 <dialog id="dCode" aria-labelledby="dT">
-  <p class="tag">codice docente</p>
   <h2 id="dT"></h2>
-  <p class="warnline" id="dSub"></p>
   <p class="code" id="dC"></p>
   <div class="row"><a class="btn main" id="dMail" href="#">Scrivi l’email</a><button class="btn" id="dCopy" type="button">Copia il codice</button><button class="btn" id="dClose" type="button">Chiudi</button></div>
-  <p class="warnline">Il codice si vede solo adesso: il database ne tiene solo l’impronta. Se si perde, «Nuovo codice» ne crea un altro e il vecchio smette di valere.</p>
 </dialog>
 
 <script src="lib/supabase-js-2.45.4/supabase.js"></script>
@@ -220,7 +215,7 @@ function start(u){view(true,u&&u.email);load();clearInterval(timer);timer=setInt
 function load(){sb.rpc('dz_admin').then(function(r){
   if(r.error){if(/non autorizzato/.test(r.error.message))say($('gMsg'),'Questo account non è tra i proprietari. Segui il passo 3 di supabase/ACCESSO-DOCENTI.md.');
     else say($('gMsg'),'Non riesco a leggere i dati: '+r.error.message);return}
-  say($('gMsg'),'');D=r.data;draw()})}
+  say($('gMsg'),'');D=r.data;draw();hashGo()})}
 function call(fn,args,btn){if(btn)btn.disabled=true;return sb.rpc(fn,args).then(function(r){if(btn)btn.disabled=false;
   if(r.error){say($('gMsg'),'Operazione non riuscita: '+r.error.message);throw r.error}return r.data})}
 
@@ -236,7 +231,7 @@ function draw(){
 
   $('cReq').textContent=reqs.length||'';
   $('reqs').innerHTML=reqs.length?reqs.map(function(q){return '<div class="req">'+
-      '<div><b>'+esc(q.name)+'</b><span class="sub">'+esc(q.school)+'</span></div>'+
+      '<div><b>'+esc(q.name)+'</b>'+(q.school?'<span class="sub">'+esc(q.school)+'</span>':'')+'</div>'+
       '<div><a href="mailto:'+esc(q.email)+'">'+esc(q.email)+'</a><span class="when" style="display:block">chiesto il '+esc(short(q.created_at))+' alle '+esc(hm(q.created_at))+'</span></div>'+
       '<div class="act"><button class="btn main" data-ok="'+q.id+'" type="button">Approva e crea il codice</button><button class="btn warn" data-no="'+q.id+'" type="button">Rifiuta</button></div>'+
       (q.note?'<p class="note">'+esc(q.note)+'</p>':'')+'</div>'}).join(''):'<p class="empty">Nessuna richiesta in attesa.</p>';
@@ -278,7 +273,7 @@ $('csv').addEventListener('click',function(){
 /* -------------------------------------------------------- azioni --- */
 function teacher(id){return (D.teachers||[]).filter(function(t){return t.id==id})[0]||{}}
 function showCode(name,email,code,isNew){
-  $('dT').textContent=name;$('dSub').textContent=isNew?'Il vecchio codice non vale più: chi lo usava torna alla schermata d’accesso.':'Mandalo a '+(email||'questo docente')+'.';
+  $('dT').textContent=name;
   $('dC').textContent=code;
   var body='Gentile '+name+',\n\necco il suo codice docente personale per il workshop di intelligenza artificiale:\n\n'+code+'\n\n'+
     'Apra la pagina dei moduli: '+SITE+'docente.html\n'+
@@ -286,7 +281,7 @@ function showCode(name,email,code,isNew){
     'Il codice è personale: se un collega vuole usare il materiale, può chiederne uno dalla stessa pagina.\n\nMartina Cesarini';
   $('dMail').href='mailto:'+encodeURIComponent(email||'')+'?subject='+encodeURIComponent('Il suo codice docente per il workshop di intelligenza artificiale')+'&body='+encodeURIComponent(body);
   $('dCopy').textContent='Copia il codice';$('dCode').showModal()}
-$('dCopy').addEventListener('click',function(){var b=this;navigator.clipboard.writeText($('dC').textContent).then(function(){b.textContent='Copiato'},function(){b.textContent='Selezionalo e copialo a mano'})});
+$('dCopy').addEventListener('click',function(){var b=this;navigator.clipboard.writeText($('dC').textContent).then(function(){b.textContent='Copiato'},function(){b.textContent='Copia a mano'})});
 $('dClose').addEventListener('click',function(){$('dCode').close()});
 $('dCode').addEventListener('close',function(){$('dC').textContent='';load()});
 
@@ -298,9 +293,27 @@ document.addEventListener('click',function(e){var b=e.target.closest('button[dat
   else if(d.rev){var t2=teacher(d.rev);if(confirm('Bloccare '+t2.name+'?\n\nIl codice smette di valere e i PC dove è aperto tornano alla schermata d’accesso entro un minuto. Il registro resta.'))call('dz_revoke',{p_teacher:+d.rev},b).then(load,function(){})}
   else if(d.del){var t3=teacher(d.del);if(confirm('Cancellare '+t3.name+' e tutto il suo registro?\n\nNon si può annullare.'))call('dz_forget',{p_teacher:+d.del},b).then(load,function(){})}});
 
-$('fAdd').addEventListener('submit',function(e){e.preventDefault();var n=$('aN').value.trim(),s=$('aS').value.trim(),m=$('aM').value.trim(),b=this.querySelector('button');
+/* ------------------------- link dai pulsanti e dai comandi Telegram --- */
+/* #approva=ID · #rifiuta=ID · #aggiungi · #docenti · #richieste */
+function hashGo(){var h=location.hash.slice(1),m=/^(approva|rifiuta)=(\d+)$/.exec(h);if(!h||!D)return;
+  history.replaceState(null,'',location.pathname+location.search);
+  function to(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+  if(h==='aggiungi'){var a=$('addBox');a.open=true;to(a);setTimeout(function(){$('aN').focus({preventScroll:true})},300);return}
+  if(h==='docenti'){to($('hT'));return}
+  if(h==='richieste'){to($('hReq'));return}
+  if(!m)return;
+  var q=D.requests.filter(function(x){return x.id==m[2]})[0];to($('hReq'));
+  if(!q){say($('gMsg'),'Questa richiesta non c’è più.');return}
+  if(q.status!=='attesa'){say($('gMsg'),'La richiesta di '+q.name+' è già stata '+q.status+'.');return}
+  setTimeout(function(){
+    if(m[1]==='approva'){if(confirm('Approvare la richiesta di '+q.name+' ('+q.email+')?\n\nSi crea il codice e si apre l’email da mandare.'))
+      call('dz_approve',{p_req:q.id}).then(function(j){showCode(q.name,q.email,j.code)},function(){})}
+    else if(confirm('Rifiutare la richiesta di '+q.name+' ('+q.email+')?\n\nIl docente non riceve nessun messaggio.'))call('dz_reject',{p_req:q.id}).then(load,function(){})},350)}
+addEventListener('hashchange',hashGo);
+
+$('fAdd').addEventListener('submit',function(e){e.preventDefault();var n=$('aN').value.trim(),m=$('aM').value.trim(),b=this.querySelector('button');
   if(n.length<2){say($('aMsg'),'Scrivi nome e cognome.');$('aN').focus();return}
-  call('dz_make',{p_name:n,p_school:s,p_email:m},b).then(function(j){$('fAdd').reset();say($('aMsg'),'');showCode(n,m,j.code)},function(){})});
+  call('dz_make',{p_name:n,p_school:null,p_email:m},b).then(function(j){$('fAdd').reset();say($('aMsg'),'');showCode(n,m,j.code)},function(){})});
 })();
 </script>
 </body>
