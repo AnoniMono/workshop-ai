@@ -3,9 +3,9 @@
 // Telegram (solo la chat di Martina):
 //   pulsante «Manda il codice»     approva la richiesta e manda l'email al docente
 //   pulsante «Rifiuta»             rifiuta la richiesta
-//   /assegna Nome Cognome email    crea un codice e lo manda (anche /assign)
+//   /assegna Nome Cognome email [1 2 3]   crea un codice e lo manda (anche /assign); senza numeri: tutti i moduli
 //   /docenti, /richieste           aprono gestione.html
-// gestione.html (Martina connessa): POST con il suo token, {action:'approve'|'make'|'newcode', ...}
+// gestione.html (Martina connessa): POST con il suo token, {action:'approve'|'make'|'newcode', modules?, ...}
 //   La funzione chiama il database con il token di Martina: il database controlla che sia la proprietaria.
 //
 // L'email parte dal Gmail di Martina (porta 465: le Edge Functions non possono usare 25 e 587).
@@ -35,7 +35,11 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 // ------------------------------------------------------------------ database ---
-type Made = { teacher_id: number; code: string; name: string; email: string | null };
+type Made = { teacher_id: number; code: string; name: string; email: string | null; modules?: number[] };
+
+export const MODULES: Record<number, string> = { 1: "Intelligenza artificiale", 2: "Bioinformatica", 3: "Stampa 3D e robotica" };
+const modList = (m?: number[]) => (m && m.length ? m : [1, 2, 3]).map((n) => `${n} · ${MODULES[n]}`);
+const modShort = (m?: number[]) => (m && m.length ? m : [1, 2, 3]).join(", ");
 
 async function rpc<T>(fn: string, args: unknown, bearer: string, apikey: string): Promise<T> {
   const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/rpc/${fn}`, {
@@ -54,16 +58,21 @@ const asBot = <T>(fn: string, args: unknown) =>
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
-export function codeEmail(name: string, code: string, renewed: boolean) {
+export function codeEmail(name: string, code: string, renewed: boolean, modules?: number[]) {
   const hub = `${SITE}docente.html`;
   const subject = "Il suo codice docente";
   const first = renewed ? "ecco il suo nuovo codice docente. Il codice precedente non vale più." : "ecco il suo codice docente personale.";
+  const mods = modList(modules);
+  const modLine = mods.length === 1 ? "Apre il modulo:" : "Apre i moduli:";
   const text = [
     `Gentile ${name},`,
     "",
     first,
     "",
     `    ${code}`,
+    "",
+    modLine,
+    ...mods.map((m) => `  ${m}`),
     "",
     `Apra ${hub} e scriva il codice quando la presentazione lo chiede.`,
     "Su ogni PC resta valido 12 ore, poi va scritto di nuovo. Il codice è personale.",
@@ -77,6 +86,7 @@ export function codeEmail(name: string, code: string, renewed: boolean) {
 <tr><td style="padding:32px 32px 0;font:700 15px/1.2 Arial,Helvetica,sans-serif;color:#16111F">martina cesarini<br><span style="font:400 13px/1.6 'Courier New',monospace;color:#5B21B6">&gt; workshop di intelligenza artificiale</span></td></tr>
 <tr><td style="padding:28px 32px 0;font:400 16px/1.6 Arial,Helvetica,sans-serif;color:#16111F">Gentile ${esc(name)},<br>${first}</td></tr>
 <tr><td style="padding:20px 32px 0"><div style="padding:18px 12px;background:#F1ECFA;border-radius:6px;text-align:center;font:700 26px/1 'Courier New',monospace;letter-spacing:3px;color:#16111F">${esc(code)}</div></td></tr>
+<tr><td style="padding:20px 32px 0;font:400 15px/1.7 Arial,Helvetica,sans-serif;color:#16111F">${modLine}<br>${mods.map((m) => `<b>${esc(m)}</b>`).join("<br>")}</td></tr>
 <tr><td style="padding:24px 32px 0"><a href="${hub}" style="display:inline-block;padding:14px 22px;background:#16111F;border-radius:6px;font:700 15px/1 Arial,Helvetica,sans-serif;color:#ffffff;text-decoration:none">Apri i moduli</a></td></tr>
 <tr><td style="padding:24px 32px 0;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#4A4458">Scriva il codice quando la presentazione lo chiede. Su ogni PC resta valido 12 ore, poi va scritto di nuovo. Il codice è personale.</td></tr>
 <tr><td style="padding:24px 32px 32px;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#16111F">Martina Cesarini</td></tr>
@@ -94,7 +104,7 @@ async function sendCode(m: Made, renewed = false) {
     secure: true,
     auth: { user: env("SMTP_USER"), pass: env("SMTP_PASS").replace(/\s+/g, "") },
   });
-  const { subject, text, html } = codeEmail(m.name, m.code, renewed);
+  const { subject, text, html } = codeEmail(m.name, m.code, renewed, m.modules);
   await mailer.sendMail({
     from: { name: env("MAIL_FROM_NAME") || "Martina Cesarini", address: env("SMTP_USER") },
     to: m.email,
@@ -112,16 +122,17 @@ async function fromAdmin(req: Request) {
   const call = <T>(fn: string, args: unknown) => rpc<T>(fn, args, bearer, env("SUPABASE_ANON_KEY"));
   let m: Made;
   try {
-    if (b.action === "approve") m = await call<Made>("dz_approve", { p_req: +b.req });
+    const mods = Array.isArray(b.modules) ? b.modules.map(Number) : null;
+    if (b.action === "approve") m = await call<Made>("dz_approve", { p_req: +b.req, p_modules: mods });
     else if (b.action === "newcode") m = await call<Made>("dz_newcode", { p_teacher: +b.teacher });
-    else if (b.action === "make") m = await call<Made>("dz_make", { p_name: b.name ?? "", p_school: null, p_email: b.email ?? "" });
+    else if (b.action === "make") m = await call<Made>("dz_make", { p_name: b.name ?? "", p_school: null, p_email: b.email ?? "", p_modules: mods });
     else return json({ error: "azione" }, 400);
   } catch (e) {
     return json({ error: (e as Error).message }, 400);
   }
   try {
     await sendCode(m, b.action === "newcode");
-    return json({ sent: true, name: m.name, email: m.email });
+    return json({ sent: true, name: m.name, email: m.email, modules: m.modules });
   } catch (e) {
     return json({ sent: false, error: (e as Error).message, name: m.name, email: m.email, code: m.code });
   }
@@ -145,19 +156,21 @@ const reply = (chat: number, text: string, buttons?: { text: string; url: string
   });
 
 const COMMANDS = [
-  { command: "assegna", description: "Nome Cognome email: crea e manda un codice" },
+  { command: "assegna", description: "Nome Cognome email 1 2 3: crea e manda un codice" },
   { command: "docenti", description: "Vedi tutti i docenti" },
   { command: "richieste", description: "Richieste da approvare" },
 ];
 
-// «Mario Rossi mario@studio.it» → nome ed email
+// «Mario Rossi mario@studio.it 1 3» → nome, email e moduli (senza numeri: tutti)
 export function parseAssign(s: string) {
-  const parts = s.trim().split(/\s+/).filter(Boolean);
+  const parts = s.trim().split(/[\s,]+/).filter(Boolean);
+  const modules = [...new Set(parts.filter((p) => /^[123]$/.test(p)).map(Number))].sort();
+  for (let k = parts.length - 1; k >= 0; k--) if (/^[123]$/.test(parts[k])) parts.splice(k, 1);
   const i = parts.findIndex((p) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p));
   if (i < 0) return null;
   const email = parts.splice(i, 1)[0].toLowerCase();
   const name = parts.join(" ");
-  return name.length >= 2 ? { name, email } : null;
+  return name.length >= 2 ? { name, email, modules: modules.length ? modules : null } : null;
 }
 
 const failText = (m: Made, err: string) =>
@@ -183,7 +196,7 @@ async function fromTelegram(req: Request) {
         const m = await asBot<Made>("dz_approve", { p_req: +id });
         try {
           await sendCode(m);
-          line = `Codice mandato a ${m.email}.`;
+          line = `Codice mandato a ${m.email} · moduli ${modShort(m.modules)}.`;
           toast = "Codice mandato";
         } catch (e) {
           line = failText(m, (e as Error).message);
@@ -219,16 +232,16 @@ async function fromTelegram(req: Request) {
     case "/assegna":
     case "/assign": {
       const p = parseAssign(rest);
-      if (!p) return reply(chat, "Scrivi nome, cognome ed email, per esempio:\n/assegna Mario Rossi mario@studio.it");
+      if (!p) return reply(chat, "Scrivi nome, cognome, email e i moduli, per esempio:\n/assegna Mario Rossi mario@studio.it 1 3\nSenza numeri: tutti i moduli.");
       let m: Made;
       try {
-        m = await asBot<Made>("dz_make", { p_name: p.name, p_school: null, p_email: p.email });
+        m = await asBot<Made>("dz_make", { p_name: p.name, p_school: null, p_email: p.email, p_modules: p.modules });
       } catch (e) {
         return reply(chat, `Non riuscito: ${(e as Error).message}`);
       }
       try {
         await sendCode(m);
-        return reply(chat, `Codice creato e mandato a ${m.name}, ${m.email}.`);
+        return reply(chat, `Codice creato e mandato a ${m.name}, ${m.email} · moduli ${modShort(m.modules)}.`);
       } catch (e) {
         return reply(chat, failText(m, (e as Error).message));
       }
@@ -241,7 +254,7 @@ async function fromTelegram(req: Request) {
       await tg("setMyCommands", { commands: COMMANDS, scope: { type: "chat", chat_id: chat } });
       return reply(
         chat,
-        "/assegna Nome Cognome email — crea e manda un codice\n/docenti — tutti i docenti\n/richieste — richieste in attesa",
+        "/assegna Nome Cognome email 1 2 3 — crea e manda un codice\n/docenti — tutti i docenti\n/richieste — richieste in attesa",
       );
   }
 }

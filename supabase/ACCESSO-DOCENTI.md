@@ -5,11 +5,14 @@ Le tre presentazioni e la pagina dei moduli chiedono un **codice docente persona
 ## Cosa fa
 
 - **Codice personale.** Ogni docente ha il suo, per esempio `K7P3-XW9Q-MN4T`. Su un PC vale 12 ore, poi va scritto di nuovo.
-- **Richiesta.** Chi non ha un codice lo chiede dalla schermata d'accesso: nome e cognome, email. La richiesta compare in `gestione.html`.
+- **Richiesta.** Chi non ha un codice lo chiede dalla schermata d'accesso: nome e cognome, email e, se vuole, i moduli che gli servono. La richiesta compare in `gestione.html` e su Telegram.
+- **Moduli.** Un codice per docente; i moduli che apre (1 · Intelligenza artificiale, 2 · Bioinformatica, 3 · Stampa 3D e robotica) li scegli tu con i pulsanti 1 · 2 · 3 in `gestione.html`. Cambiarli non richiede un codice nuovo e vale entro un minuto, anche sui PC dove è aperto. Un modulo non dato mostra «Questo codice non apre questo modulo»; la pagina dei moduli mostra solo quelli dati.
 - **Blocco delle scritture.** Il database accetta le scritture del docente (slide della classe, via e stop dei livelli, voti sul proiettore) solo da un PC con un codice valido. I PC e i telefoni dei ragazzi possono scrivere solo le proprie chiavi (nome, progressi, voti).
 - **Registro.** Ogni minuto la presentazione aperta dal docente comunica modulo, codice della classe e slide. In `gestione.html` si vede chi ha usato cosa, quando, con quanti studenti.
 
 ## Cosa non fa
+
+I moduli si controllano sul server (accesso e registro), ma le scritture verso i PC della classe non dicono di quale modulo sono: un docente con un codice valido che usa gli strumenti per sviluppatori potrebbe sbloccare sul proprio schermo anche un modulo non dato.
 
 Uno studente che apre gli strumenti per sviluppatori può ancora togliere la schermata d'accesso **sul proprio schermo** e leggere il codice della pagina, comprese le risposte dei giochi: i PC dei ragazzi le usano per dare i punti. Non può però muovere le slide della classe, dare il via ai livelli né cambiare i voti: il database lo rifiuta.
 
@@ -30,8 +33,8 @@ Uno studente che apre gli strumenti per sviluppatori può ancora togliere la sch
 Il codice parte da solo per email dal tuo Gmail: premi «Manda il codice» (in `gestione.html` o sotto l'avviso Telegram) e il docente lo riceve, già scritto. Lo stesso per «Nuovo codice» e «Crea e manda il codice». Se l'email non parte (password sbagliata, limite di Gmail), il codice compare per mandarlo a mano: in `gestione.html` nella finestra con «Scrivi l'email», su Telegram nel messaggio.
 
 Telegram (risponde solo a te):
-- **Nuova richiesta:** messaggio con nome, email e i pulsanti «Manda il codice» e «Rifiuta», che agiscono subito.
-- **`/assegna Nome Cognome email`** (anche `/assign`): crea un codice e lo manda.
+- **Nuova richiesta:** messaggio con nome, email, moduli chiesti e i pulsanti «Manda il codice» (con i moduli chiesti, o tutti se non ne ha scelti) e «Rifiuta», che agiscono subito. Per altri moduli: «Scegli i moduli» apre `gestione.html`.
+- **`/assegna Nome Cognome email 1 3`** (anche `/assign`): crea un codice per i moduli indicati e lo manda. Senza numeri: tutti e tre.
 - **`/docenti`**, **`/richieste`**: aprono `gestione.html`.
 
 ### Gmail (una volta, 5 minuti)
@@ -57,7 +60,7 @@ Le email mandate restano nella cartella «Inviati» del tuo Gmail. Gmail ne perm
 
 ## Ogni giorno
 
-- **Nuova richiesta:** «Manda il codice», in `gestione.html` o nel messaggio Telegram. L'email parte da sola.
+- **Nuova richiesta:** in `gestione.html` controlla i pulsanti 1 · 2 · 3 accanto alla richiesta (sono già quelli chiesti), poi «Manda il codice». Oppure dal messaggio Telegram. L'email parte da sola e dice quali moduli apre il codice.
 - **Codice perso o passato ad altri:** «Nuovo codice». Il vecchio smette subito di valere e il nuovo parte per email.
 - **Docente da fermare:** «Blocca». Entro un minuto i PC dove è aperto tornano alla schermata d'accesso. Il registro resta.
 - **Un docente chiede di cancellare i suoi dati:** «Cancella» elimina il docente e tutto il suo registro.
@@ -67,4 +70,4 @@ Le email mandate restano nella cartella «Inviati» del tuo Gmail. Gmail ne perm
 
 - **Senza rete** la schermata d'accesso offre «Usa la presentazione senza rete»: la presentazione funziona su quello schermo, ma i PC e i telefoni dei ragazzi non si collegano (come prima, senza rete non si collegavano comunque).
 - **Privacy.** Si registrano nome ed email del docente, modulo, codice della classe, orari, numero di dispositivi collegati e ultima slide. Nessun dato degli studenti, nessun indirizzo IP. La schermata d'accesso lo dice ai docenti.
-- **File:** `supabase/docenti.sql` (database; poi `docenti-02-senza-scuola.sql`, `docenti-03-telegram.sql`, `docenti-04-email.sql`, in quest'ordine), `supabase/functions/dz-telegram` (email e bot Telegram), `lib/docente/dz.js` (schermata d'accesso e registro, caricato da ogni modulo e dalla pagina dei moduli), `gestione.html` (pagina tua).
+- **File:** `supabase/docenti.sql` (database; poi `docenti-02-senza-scuola.sql`, `docenti-03-telegram.sql`, `docenti-04-email.sql`, `docenti-05-moduli.sql`, in quest'ordine), `supabase/functions/dz-telegram` (email e bot Telegram), `lib/docente/dz.js` (schermata d'accesso e registro, caricato da ogni modulo e dalla pagina dei moduli), `gestione.html` (pagina tua).

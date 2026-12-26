@@ -42,7 +42,7 @@ h1{margin:var(--s5) 0 var(--s1);font:800 clamp(2.2rem,4.4vw,4.2rem)/1.03 var(--s
 .btn[disabled]{opacity:.55;cursor:progress}
 .link{min-height:44px;padding:0;border:0;background:none;color:var(--viola);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
-label{display:block;margin:0 0 6px;font:700 .78rem/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
+label,.lab{display:block;margin:0 0 6px;font:700 .78rem/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--soft)}
 input,select{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #8A8299;border-radius:6px;background:#fff}
 .msg{min-height:1.6em;margin:var(--s1) 0 0;font-weight:600;color:var(--err)}
 .msg.ok{color:var(--ok)}
@@ -90,9 +90,18 @@ tr.day td{padding:var(--s3) 0 8px;border-bottom:0;font:700 .8rem/1 var(--mono);l
 .filt{display:flex;gap:var(--s2);flex-wrap:wrap;align-items:end}
 .filt div{min-width:13rem}
 
+/* moduli: tre interruttori 1 · 2 · 3 */
+.mods{display:inline-flex;gap:6px}
+.mt{width:44px;height:44px;border:1.5px solid var(--ink);border-radius:6px;background:transparent;color:var(--mute);font:700 1rem/1 var(--mono);cursor:pointer;text-decoration:line-through;text-decoration-thickness:1.5px}
+.mt[aria-pressed="true"]{background:var(--ink);color:#fff;text-decoration:none}
+.mt:hover{border-color:var(--viola)}
+.mt:focus-visible{outline:2px solid var(--viola);outline-offset:2px}
+.mt[disabled]{opacity:.5;cursor:progress}
+.req .act .mods{margin-right:var(--s1)}
+.addf .mods{align-self:end}
 details.add{margin-top:var(--s3)}
 details.add summary{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--viola);cursor:pointer}
-.addf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:var(--s2);align-items:end;margin-top:var(--s2)}
+.addf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto auto;gap:var(--s2);align-items:end;margin-top:var(--s2)}
 
 /* codice appena creato */
 dialog{max-width:min(40rem,92vw);padding:var(--s4);border:0;border-radius:8px;background:#fff;color:var(--ink);box-shadow:0 24px 60px rgba(22,17,31,.28)}
@@ -152,11 +161,12 @@ dialog h2{margin:0 0 var(--s1);font:800 1.7rem/1.1 var(--sans);letter-spacing:-.
 
   <section class="blk" aria-labelledby="hT">
     <div class="head"><h2 id="hT">Docenti <small id="cT"></small></h2></div>
-    <div class="tw"><table class="cards" id="tT"><thead><tr><th>Docente</th><th>Email</th><th>Stato</th><th>Ultimo uso</th><th class="n">Utilizzi</th><th><span class="sr" style="position:absolute;left:-9999px">Azioni</span></th></tr></thead><tbody></tbody></table></div>
+    <div class="tw"><table class="cards" id="tT"><thead><tr><th>Docente</th><th>Email</th><th>Moduli</th><th>Stato</th><th>Ultimo uso</th><th class="n">Utilizzi</th><th><span class="sr" style="position:absolute;left:-9999px">Azioni</span></th></tr></thead><tbody></tbody></table></div>
     <details class="add" id="addBox"><summary>Aggiungi un docente a mano</summary>
       <form class="addf" id="fAdd" novalidate>
         <div><label for="aN">Nome e cognome</label><input id="aN" maxlength="80" required></div>
         <div><label for="aM">Email</label><input id="aM" type="email" maxlength="120"></div>
+        <div><span class="lab" id="aModL">Moduli</span><span id="aMods"></span></div>
         <button class="btn main">Crea e manda il codice</button>
       </form>
       <p class="msg" id="aMsg" role="status" aria-live="polite"></p>
@@ -235,10 +245,11 @@ function draw(){
     '<div'+(liveN?' class="hot"':'')+'><b>'+liveN+'</b><span>PC collegati adesso</span></div>';
 
   $('cReq').textContent=reqs.length||'';
+  reqs.forEach(function(q){if(!RM[q.id])RM[q.id]=(q.modules&&q.modules.length?q.modules:[1,2,3]).slice()});
   $('reqs').innerHTML=reqs.length?reqs.map(function(q){return '<div class="req">'+
       '<div><b>'+esc(q.name)+'</b>'+(q.school?'<span class="sub">'+esc(q.school)+'</span>':'')+'</div>'+
       '<div><a href="mailto:'+esc(q.email)+'">'+esc(q.email)+'</a><span class="when" style="display:block">chiesto il '+esc(short(q.created_at))+' alle '+esc(hm(q.created_at))+'</span></div>'+
-      '<div class="act"><button class="btn main" data-ok="'+q.id+'" type="button">Manda il codice</button><button class="btn warn" data-no="'+q.id+'" type="button">Rifiuta</button></div>'+
+      '<div class="act">'+mods(RM[q.id],'data-req="'+q.id+'"')+'<button class="btn main" data-ok="'+q.id+'" type="button">Manda il codice</button><button class="btn warn" data-no="'+q.id+'" type="button">Rifiuta</button></div>'+
       (q.note?'<p class="note">'+esc(q.note)+'</p>':'')+'</div>'}).join(''):'<p class="empty">Nessuna richiesta in attesa.</p>';
 
   $('cT').textContent=T.length||'';
@@ -246,10 +257,10 @@ function draw(){
       var st=!t.active?'<span class="st off">bloccato</span>':(+t.live?'<span class="st live">in uso ora'+(+t.live>1?' su '+t.live+' PC':'')+'</span>':'<span class="st on">attivo</span>');
       return '<tr><td class="full"><b>'+esc(t.name)+'</b><span class="sm">'+esc(t.school||'')+'</span></td>'+
         '<td data-l="email">'+(t.email?'<a href="mailto:'+esc(t.email)+'">'+esc(t.email)+'</a>':'—')+'<span class="sm m">codice …'+esc(t.code_hint||'')+'</span></td>'+
-        '<td>'+st+'</td><td data-l="ultimo uso">'+esc(short(t.last_use))+'</td><td class="n" data-l="utilizzi"><span class="m">'+(+t.uses||0)+'</span></td>'+
+        '<td data-l="moduli">'+mods(t.modules,'data-tm="'+t.id+'"')+'</td><td>'+st+'</td><td data-l="ultimo uso">'+esc(short(t.last_use))+'</td><td class="n" data-l="utilizzi"><span class="m">'+(+t.uses||0)+'</span></td>'+
         '<td class="full"><div class="acts"><button class="btn" data-new="'+t.id+'" type="button">Nuovo codice</button>'+
         (t.active?'<button class="btn warn" data-rev="'+t.id+'" type="button">Blocca</button>':'')+
-        '<button class="link" data-del="'+t.id+'" type="button">Cancella</button></div></td></tr>'}).join(''):'<tr><td colspan="6" class="empty">Ancora nessun docente.</td></tr>';
+        '<button class="link" data-del="'+t.id+'" type="button">Cancella</button></div></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">Ancora nessun docente.</td></tr>';
 
   /* filtri del registro */
   var fT=$('fT'),fM=$('fM'),vt=fT.value,vm=fM.value;
@@ -292,7 +303,7 @@ $('dCode').addEventListener('close',function(){$('dC').textContent='';load()});
 
 document.addEventListener('click',function(e){var b=e.target.closest('button[data-ok],button[data-no],button[data-new],button[data-rev],button[data-del]');if(!b)return;
   var d=b.dataset;
-  if(d.ok)deliver('approve',{req:+d.ok},b)
+  if(d.ok)deliver('approve',{req:+d.ok,modules:RM[d.ok]},b)
   else if(d.no){if(confirm('Rifiutare la richiesta? Il docente non riceve nessun messaggio.'))call('dz_reject',{p_req:+d.no},b).then(load,function(){})}
   else if(d.new){var t=teacher(d.new);if(confirm('Nuovo codice per '+t.name+'?\n\nQuello di adesso smette subito di valere. Il nuovo parte per email.'))deliver('newcode',{teacher:+d.new},b,true)}
   else if(d.rev){var t2=teacher(d.rev);if(confirm('Bloccare '+t2.name+'?\n\nIl codice smette di valere e i PC dove è aperto tornano alla schermata d’accesso entro un minuto. Il registro resta.'))call('dz_revoke',{p_teacher:+d.rev},b).then(load,function(){})}
@@ -311,14 +322,30 @@ function hashGo(){var h=location.hash.slice(1),m=/^(approva|rifiuta)=(\d+)$/.exe
   if(!q){say($('gMsg'),'Questa richiesta non c’è più.');return}
   if(q.status!=='attesa'){say($('gMsg'),'La richiesta di '+q.name+' è già stata '+q.status+'.');return}
   setTimeout(function(){
-    if(m[1]==='approva'){if(confirm('Mandare il codice a '+q.name+' ('+q.email+')?'))deliver('approve',{req:q.id})}
+    if(m[1]==='approva'){if(confirm('Mandare il codice a '+q.name+' ('+q.email+')?'))deliver('approve',{req:q.id,modules:RM[q.id]})}
     else if(confirm('Rifiutare la richiesta di '+q.name+' ('+q.email+')?\n\nIl docente non riceve nessun messaggio.'))call('dz_reject',{p_req:q.id}).then(load,function(){})},350)}
 addEventListener('hashchange',hashGo);
 
 $('fAdd').addEventListener('submit',function(e){e.preventDefault();var n=$('aN').value.trim(),m=$('aM').value.trim(),b=this.querySelector('button');
   if(n.length<2){say($('aMsg'),'Scrivi nome e cognome.');$('aN').focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){say($('aMsg'),'Scrivi l’email.');$('aM').focus();return}
-  say($('aMsg'),'');deliver('make',{name:n,email:m},b).then(function(j){if(j)$('fAdd').reset()})});
+  say($('aMsg'),'');deliver('make',{name:n,email:m,modules:modsOf($('aMods'))},b).then(function(j){if(j){$('fAdd').reset();$('aMods').innerHTML=mods([1,2,3],'aria-labelledby="aModL"')}})});
+
+/* ----------------------------------------------- moduli 1 · 2 · 3 --- */
+var MN={1:'Intelligenza artificiale',2:'Bioinformatica',3:'Stampa 3D e robotica'},RM={};
+function mods(on,attr){on=on||[];return '<span class="mods" role="group" '+(attr||'')+'>'+[1,2,3].map(function(n){
+  return '<button type="button" class="mt" data-m="'+n+'" aria-pressed="'+(on.indexOf(n)>=0)+'" title="'+n+' · '+MN[n]+'" aria-label="Modulo '+n+', '+MN[n]+'">'+n+'</button>'}).join('')+'</span>'}
+function modsOf(g){return [].slice.call(g.querySelectorAll('.mt[aria-pressed="true"]')).map(function(b){return +b.dataset.m})}
+$('aMods').innerHTML=mods([1,2,3],'aria-labelledby="aModL"');
+document.addEventListener('click',function(e){var b=e.target.closest('.mt');if(!b)return;var g=b.parentNode,on=b.getAttribute('aria-pressed')!=='true';
+  b.setAttribute('aria-pressed',on);var m=modsOf(g);
+  if(g.dataset.req){RM[g.dataset.req]=m;if(!m.length){b.setAttribute('aria-pressed','true');RM[g.dataset.req]=modsOf(g);toast('Lascia almeno un modulo.',true)}return}
+  if(!g.dataset.tm)return;
+  if(!m.length){b.setAttribute('aria-pressed','true');toast('Lascia almeno un modulo, oppure usa «Blocca».',true);return}
+  var bs=g.querySelectorAll('.mt');[].forEach.call(bs,function(x){x.disabled=true});
+  sb.rpc('dz_set_modules',{p_teacher:+g.dataset.tm,p_modules:m}).then(function(r){[].forEach.call(bs,function(x){x.disabled=false});
+    if(r.error){b.setAttribute('aria-pressed',!on);toast('Non riuscito: '+r.error.message,true);return}
+    var t=teacher(g.dataset.tm);t.modules=r.data;toast(t.name+': moduli '+(r.data.join(', ')||'nessuno')+'. Vale entro un minuto.')})});
 
 /* crea o rinnova il codice e lo manda per email (funzione dz-telegram, dal Gmail di Martina).
    Se l'email non parte, il codice compare nella finestra per mandarlo a mano. */
@@ -333,7 +360,7 @@ function deliver(action,args,btn,isNew){
   .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j||{}}})})
   .then(function(x){done();
     if(!x.ok){toast('Non riuscito: '+(x.j.error||'errore'),true);return null}
-    if(x.j.sent){toast('Codice mandato a '+x.j.email+'.');load();return x.j}
+    if(x.j.sent){toast('Codice mandato a '+x.j.email+' · moduli '+((x.j.modules||[1,2,3]).join(', '))+'.');load();return x.j}
     showCode(x.j.name,x.j.email,x.j.code,isNew,x.j.error);return x.j},
   function(){done();toast('Nessuna connessione. Riprova.',true);return null})}
 })();
