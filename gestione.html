@@ -281,7 +281,7 @@ function showCode(name,email,code,isNew){
   $('dT').textContent=name;$('dSub').textContent=isNew?'Il vecchio codice non vale più: chi lo usava torna alla schermata d’accesso.':'Mandalo a '+(email||'questo docente')+'.';
   $('dC').textContent=code;
   var body='Gentile '+name+',\n\necco il suo codice docente personale per il workshop di intelligenza artificiale:\n\n'+code+'\n\n'+
-    'Apra la pagina dei moduli: '+SITE+'docente-vhyrvp.html\n'+
+    'Apra la pagina dei moduli: '+SITE+'docente.html\n'+
     'Quando la presentazione lo chiede, scriva il codice. Su quel PC vale 12 ore, poi va scritto di nuovo.\n\n'+
     'Il codice è personale: se un collega vuole usare il materiale, può chiederne uno dalla stessa pagina.\n\nMartina Cesarini';
   $('dMail').href='mailto:'+encodeURIComponent(email||'')+'?subject='+encodeURIComponent('Il suo codice docente per il workshop di intelligenza artificiale')+'&body='+encodeURIComponent(body);
