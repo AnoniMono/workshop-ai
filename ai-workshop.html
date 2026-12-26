@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<script src="lib/docente/dz.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Workshop AI</title>
 <meta name="description" content="Workshop interattivo di 3 ore sull'intelligenza artificiale per le scuole superiori">
@@ -4325,7 +4326,7 @@ document.addEventListener('DOMContentLoaded',function(){
 function vtUrl(){return nwUrl()}
 function vtSb(cb){if(!vtOn())return;if(VT.sb)return cb(VT.sb);VT.sbWait.push(cb);if(VT.sbWait.length>1)return;
   var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-  s.onload=function(){VT.sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});var w=VT.sbWait;VT.sbWait=[];w.forEach(function(f){f(VT.sb)})};document.head.appendChild(s)}
+  s.onload=function(){VT.sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false},global:{headers:window.dzHdr?window.dzHdr():{}}});var w=VT.sbWait;VT.sbWait=[];w.forEach(function(f){f(VT.sb)})};document.head.appendChild(s)}
 function vtState(st){if(st.open===undefined)st.open=true;VT.open=st.open;VT.pub=true;VT.state=st;vtSb(function(sb){sb.from('vote_rooms').upsert({room:vtRoom(),state:st,updated_at:new Date().toISOString()}).then(function(r){if(r.error)console.warn('voto:',r.error.message)})})}
 function vtStop(){clearInterval(VT.poll);VT.poll=null;VT.k=-1}
 function vtPoll(){var k=VT.k;vtSb(function(sb){sb.from('votes').select('voter,q,choice').eq('room',vtRoom()).in('q',[-1,k]).range(0,999).then(function(res){if(!res.data||VT.k!==k)return;var v={},j={};res.data.forEach(function(r){if(r.q===-1)j[r.voter]=1;else v[r.voter]=r.choice});VT.votes=v;VT.joined=j;vtBars();vtJoinCount()})})}
