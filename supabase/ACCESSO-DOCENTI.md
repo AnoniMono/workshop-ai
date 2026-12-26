@@ -58,6 +58,43 @@ Le email mandate restano nella cartella «Inviati» del tuo Gmail. Gmail ne perm
 7. **Vault** (Supabase → Integrations → Vault): `dz_tg_token` (il token) e `dz_tg_chat` (il numero della chat).
 8. Database: esegui `supabase/docenti-03-telegram.sql` e `supabase/docenti-04-email.sql`.
 
+## Avvisi di uso, calendario e resoconto
+
+Quando un docente apre una presentazione, il bot ti scrive: nome, modulo, ora, classe. Un messaggio per sessione e modulo.
+
+- **In programma / Fuori programma.** Il bot guarda il tuo calendario Outlook: è «in programma» se c'è un evento con **SAIHUB** nel titolo o nel luogo, da 60 minuti prima dell'inizio a 30 minuti dopo la fine.
+- **Chiudi sessione.** Su quel PC la presentazione torna alla schermata d'accesso entro un minuto. Il codice resta valido: il docente può rientrare.
+- **Blocca docente.** Chiede conferma. Il codice smette di valere su tutti i PC. Per riattivarlo: «Nuovo codice» in `gestione.html`.
+- Niente si chiude da solo: chi prepara la lezione fuori orario resta dentro finché non decidi tu.
+- **Resoconto.** Il 1° di ogni mese, al mattino, arriva il resoconto del mese prima: lezioni, ore, moduli, docenti, usi fuori programma. `/utilizzo` dà quello del mese in corso.
+
+**Collegare il calendario: app Entra e Microsoft Graph** (una volta, circa 20 minuti, serve un amministratore del tenant). A ogni avviso il bot chiede a Microsoft gli eventi intorno a quel momento (ricorrenze comprese), tiene solo quelli con SAIHUB e non annullati. Non salva il calendario da nessuna parte.
+
+Com'è configurato (26 dicembre 2026):
+
+- **App Entra** `SAIHUB calendario`, tenant ITS VITA, solo questa directory, nessun URI di reindirizzamento. Tenant ID `ed71d8f9-cc52-4f68-9bfb-030c5f873df0`, client ID `7983268d-fbf8-4b97-ae59-d9bb4b0b1036`, oggetto dell'applicazione aziendale `636ff925-6140-43cb-a03a-09f12e47a61f`. Questi ID non sono segreti.
+- **Accesso al calendario: RBAC per le applicazioni in Exchange Online**, non permessi Graph in Entra. Ambito di gestione `SAIHUB calendario` (una sola casella), ruolo `Application Calendars.Read`, solo la casella condivisa dove stanno gli eventi SAIHUB. Verificato con `Test-ServicePrincipalAuthorization`: quella casella `InScope True`, un'altra `False`.
+- **Non aggiungere permessi calendario Graph né il consenso amministratore in Entra**: aprirebbero tutte le caselle dell'organizzazione e annullerebbero il limite.
+- **Segreto client**: si vede in Entra → Certificati e segreti, con la scadenza. Prima della scadenza (circa dicembre 2028) creane uno nuovo e aggiorna `MS_CLIENT_SECRET`.
+- **Segreti in Supabase** (Edge Functions → Secrets): `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET` (il «Valore», non l'«ID segreto»), `MS_CALENDAR_USER` (l'indirizzo di quella casella: sta solo nei segreti, non nel repository).
+
+**Prova:** scrivi `/calendario` al bot. Risponde con gli eventi SAIHUB dei prossimi 7 giorni, oppure con l'errore di Microsoft:
+
+| Errore | Causa probabile |
+|---|---|
+| `invalid_client` / `AADSTS7000215` | segreto sbagliato, spesso l'«ID segreto» al posto del «Valore» |
+| `ErrorAccessDenied` (403) | permesso non ancora attivo (da 30 minuti a 2 ore), o `MS_CALENDAR_USER` sbagliato |
+| 404 sull'utente | errore di battitura in `MS_CALENDAR_USER` |
+| collegato ma nessun evento | nessun evento SAIHUB nei prossimi 7 giorni, o sono in un'altra casella |
+
+Se gli eventi sono in un'altra casella non basta cambiare `MS_CALENDAR_USER`: va cambiato anche l'ambito in Exchange.
+
+Senza i quattro segreti, gli avvisi arrivano lo stesso con «Calendario non collegato». Il bot sa leggere anche gli orari mandati da un flusso Power Automate (`dz_slots`, serve HTTP Premium) o un link ICS con i dettagli (`dz_calendar_ics` nel Vault).
+
+In `gestione.html`, sotto i numeri, «Calendario SAIHUB» mostra il prossimo evento e la settimana (← Oggi → per le altre settimane). Si aggiorna ogni 10 minuti; legge dalla stessa casella, con gli stessi segreti, e solo tu lo vedi.
+
+Database: `supabase/docenti-06-avvisi-uso.sql`, `supabase/docenti-07-calendario.sql`, `supabase/docenti-08-calendario-gestione.sql`.
+
 ## Ogni giorno
 
 - **Nuova richiesta:** in `gestione.html` controlla i pulsanti 1 · 2 · 3 accanto alla richiesta (sono già quelli chiesti), poi «Manda il codice». Oppure dal messaggio Telegram. L'email parte da sola e dice quali moduli apre il codice.
@@ -70,4 +107,4 @@ Le email mandate restano nella cartella «Inviati» del tuo Gmail. Gmail ne perm
 
 - **Senza rete** la schermata d'accesso offre «Usa la presentazione senza rete»: la presentazione funziona su quello schermo, ma i PC e i telefoni dei ragazzi non si collegano (come prima, senza rete non si collegavano comunque).
 - **Privacy.** Si registrano nome ed email del docente, modulo, codice della classe, orari, numero di dispositivi collegati e ultima slide. Nessun dato degli studenti, nessun indirizzo IP. La schermata d'accesso lo dice ai docenti.
-- **File:** `supabase/docenti.sql` (database; poi `docenti-02-senza-scuola.sql`, `docenti-03-telegram.sql`, `docenti-04-email.sql`, `docenti-05-moduli.sql`, in quest'ordine), `supabase/functions/dz-telegram` (email e bot Telegram), `lib/docente/dz.js` (schermata d'accesso e registro, caricato da ogni modulo e dalla pagina dei moduli), `gestione.html` (pagina tua).
+- **File:** `supabase/docenti.sql` (database; poi `docenti-02-senza-scuola.sql`, `docenti-03-telegram.sql`, `docenti-04-email.sql`, `docenti-05-moduli.sql`, `docenti-06-avvisi-uso.sql`, `docenti-07-calendario.sql`, `docenti-08-calendario-gestione.sql`, in quest'ordine), `supabase/functions/dz-telegram` (email e bot Telegram), `lib/docente/dz.js` (schermata d'accesso e registro, caricato da ogni modulo e dalla pagina dei moduli), `gestione.html` (pagina tua).

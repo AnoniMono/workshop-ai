@@ -64,6 +64,37 @@ section.blk{margin-top:var(--s5)}
 .head h2 small{margin-left:10px;font:700 1rem/1 var(--mono);color:var(--mute);letter-spacing:0}
 .empty{margin:0;padding:var(--s3) 0;color:var(--mute)}
 
+/* calendario SAIHUB: prossimo evento + settimana lunedì-domenica */
+.cnav{display:flex;gap:var(--s1)}
+.cnav .btn{min-width:44px;padding:0 14px}
+.next{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:var(--s1) var(--s3);align-items:baseline;margin:0;padding:var(--s3) 0 var(--s2)}
+.next .tag{margin:0}
+.next b{display:block;font:800 clamp(1.3rem,2.2vw,1.75rem)/1.15 var(--sans);letter-spacing:-.025em}
+.next .sub{display:block;margin-top:4px;color:var(--soft)}
+.next .rel{font:700 .85rem/1 var(--mono);color:var(--or7);white-space:nowrap}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 var(--s2);margin-top:var(--s2)}
+.wd{min-height:8rem;padding-top:12px;border-top:1px solid var(--v100)}
+.wd h3{margin:0 0 var(--s1);font:700 .74rem/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.wd h3 span{display:block;margin-top:2px;font:800 1.7rem/1.05 var(--sans);letter-spacing:-.03em;color:var(--ink)}
+.wd.past h3 span{color:var(--mute)}
+.wd.today{border-top:3px solid var(--or);padding-top:10px}
+.wd.today h3,.wd.today h3 span{color:var(--or7)}
+.ev{margin:0 0 var(--s1);padding:4px 0 4px 10px;border-left:3px solid var(--viola);font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}
+.ev .m{display:block;font:700 .8rem/1.3 var(--mono);color:var(--viola)}
+.wd .none{margin:0;color:#A49DB3}
+.nw{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:860px){
+  .next{grid-template-columns:1fr}
+  .week{grid-template-columns:1fr;margin-top:0}
+  .wd{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:var(--s2);min-height:0;padding:14px 0}
+  .wd.today{padding-top:12px}
+  .wd h3{margin:0}
+  .wd h3 span{font-size:1.35rem}
+  .wd .ev:last-child{margin-bottom:0}
+}
+@media (max-width:520px){#hCal small{display:block;margin:6px 0 0}}
+
 /* richieste: righe larghe */
 .req{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:var(--s1) var(--s3);align-items:center;padding:var(--s3) 0;border-bottom:1px solid var(--v100)}
 .req b{display:block;font-size:1.15rem;letter-spacing:-.01em}
@@ -154,6 +185,14 @@ dialog h2{margin:0 0 var(--s1);font:800 1.7rem/1.1 var(--sans);letter-spacing:-.
   <h1>Gestione docenti</h1>
   <div class="nums" id="nums"></div>
 
+  <section class="blk" aria-labelledby="hCal">
+    <div class="head"><h2 id="hCal">Calendario SAIHUB <small id="cCal"></small></h2>
+      <div class="cnav"><button class="btn" id="wPrev" type="button" aria-label="Settimana prima">←</button><button class="btn" id="wNow" type="button">Oggi</button><button class="btn" id="wNext" type="button" aria-label="Settimana dopo">→</button></div>
+    </div>
+    <div class="next" id="calNext"><p class="tag">Prossimo evento</p><div><span class="sub">Lettura del calendario…</span></div></div>
+    <div class="week" id="cal"></div>
+  </section>
+
   <section class="blk" aria-labelledby="hReq">
     <div class="head"><h2 id="hReq">Da approvare <small id="cReq"></small></h2></div>
     <div id="reqs"></div>
@@ -222,9 +261,51 @@ $('fLogin').addEventListener('submit',function(e){e.preventDefault();var b=$('lG
   sb.auth.signInWithPassword({email:$('lEm').value.trim(),password:$('lPw').value}).then(function(r){b.disabled=false;
     if(r.error){say(m,r.error.message==='Invalid login credentials'?'Email o password non corrette.':'Accesso non riuscito: '+r.error.message);return}
     $('lPw').value='';start(r.data.user)})});
-$('out').addEventListener('click',function(){sb.auth.signOut().then(function(){clearInterval(timer);D=null;view(false)})});
+$('out').addEventListener('click',function(){sb.auth.signOut().then(function(){clearInterval(timer);clearInterval(calT);D=null;view(false)})});
 sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;if(s)start(s.user)});
-function start(u){view(true,u&&u.email);load();clearInterval(timer);timer=setInterval(function(){if(!document.hidden&&!$('dCode').open)load()},60000)}
+function start(u){view(true,u&&u.email);load();clearInterval(timer);timer=setInterval(function(){if(!document.hidden&&!$('dCode').open)load()},60000);
+  WK=0;calLoad();clearInterval(calT);calT=setInterval(function(){if(!document.hidden)calLoad()},600000)}
+
+/* -------------------------------------------- calendario SAIHUB --- */
+/* dz-telegram {action:'calendar'} legge Outlook (Microsoft Graph) e risponde solo con gli eventi SAIHUB */
+var WK=0,calT=null,calSeq=0,
+    wdF=new Intl.DateTimeFormat('it-IT',{weekday:'short'}),
+    nF=new Intl.DateTimeFormat('it-IT',{weekday:'long',day:'numeric',month:'long'}),
+    mF=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long'}),
+    yF=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'long',year:'numeric'});
+function monday(off){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+7*off);return d}
+function plusDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function range(a){var z=plusDays(a,6);
+  return a.getMonth()===z.getMonth()?a.getDate()+'–'+yF.format(z):mF.format(a)+' – '+yF.format(z)}
+function allDay(e){var s=new Date(e.start),t=new Date(e.end);return !s.getHours()&&!s.getMinutes()&&!t.getHours()&&!t.getMinutes()&&t-s>=864e5-36e5}
+function when(e){return allDay(e)?'tutto il giorno':hm(e.start)+'–'+hm(e.end)}
+function rel(e){var now=new Date(),s=new Date(e.start);if(s<=now)return 'in corso';
+  var n=Math.round((new Date(s).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+  return n===0?'oggi':n===1?'domani':'tra '+n+' giorni'}
+function calLoad(){var a=monday(WK),b=plusDays(a,7),my=++calSeq;
+  $('cCal').textContent=range(a);
+  sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;
+    return fetch(API+'/functions/v1/dz-telegram',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+(s?s.access_token:'')},
+      body:JSON.stringify({action:'calendar',from:a.toISOString(),to:b.toISOString()})})})
+  .then(function(r){return r.json().then(function(j){return j||{}})})
+  .then(function(j){if(my===calSeq)calDraw(a,j)},function(){if(my===calSeq)calDraw(a,{error:'nessuna connessione'})})}
+function calDraw(a,j){
+  var head='<p class="tag">Prossimo evento</p>';
+  if(j.connected===false){$('calNext').innerHTML=head+'<div><b>Calendario non collegato</b><span class="sub">Mancano i segreti MS_* in Supabase: vedi supabase/ACCESSO-DOCENTI.md.</span></div>';$('cal').innerHTML='';return}
+  if(j.error){$('calNext').innerHTML=head+'<div><b>Calendario non letto</b><span class="sub">'+esc(j.error)+'</span></div>';$('cal').innerHTML='';return}
+  var n=j.next;
+  $('calNext').innerHTML=head+(n?'<div><b>'+esc(nF.format(new Date(n.start)))+' · <span class="nw">'+esc(when(n))+'</span></b><span class="sub">'+esc(n.title)+' <span class="nw">· <span class="rel">'+esc(rel(n))+'</span></span></span></div>'
+    :'<div><b>Nessuno nei prossimi 6 mesi</b></div>');
+  var today=new Date();today.setHours(0,0,0,0);
+  $('cal').innerHTML=[0,1,2,3,4,5,6].map(function(i){var d=plusDays(a,i),e=plusDays(a,i+1);
+    var evs=(j.week||[]).filter(function(x){return new Date(x.start)<e&&new Date(x.end)>d}).sort(function(x,y){return new Date(x.start)-new Date(y.start)});
+    var cls='wd'+(+d===+today?' today':d<today?' past':'');
+    return '<div class="'+cls+'"><h3>'+esc(wdF.format(d).replace('.',''))+'<span>'+d.getDate()+'</span>'+(+d===+today?'<span class="sr">oggi</span>':'')+'</h3><div>'+
+      (evs.length?evs.map(function(x){return '<p class="ev"><span class="m">'+esc(when(x))+'</span>'+esc(x.title)+'</p>'}).join('')
+        :'<p class="none">—<span class="sr">nessun evento</span></p>')+'</div></div>'}).join('')}
+$('wPrev').addEventListener('click',function(){WK--;calLoad()});
+$('wNext').addEventListener('click',function(){WK++;calLoad()});
+$('wNow').addEventListener('click',function(){WK=0;calLoad()});
 
 /* ------------------------------------------------------------- dati --- */
 function load(){sb.rpc('dz_admin').then(function(r){
